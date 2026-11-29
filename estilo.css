@@ -17,6 +17,12 @@
   --pix-forte: #1d7a70;
   --pix-claro: #e9f7f5;
   --pix-borda: #b9e3dd;
+  /* o exemplo de como preencher: o vermelho mostra onde tocar; o verde, o que já foi feito */
+  --vermelho-exemplo: #e5484d;
+  --vermelho-exemplo-claro: #fff1f1;
+  --verde-feito: #2e9a62;
+  --bilhete: #fffaf0;
+  --bilhete-borda: #f3e1b8;
   color-scheme: light;
 }
 
@@ -732,6 +738,268 @@ input[type="tel"]:focus {
   font-size: 0.85rem;
   text-align: center;
   color: var(--suave);
+}
+
+/* ---------- o exemplo de como preencher (29/11) ---------- */
+/* um cartãozinho com o formulário de mentirinha: os lugares de tocar ficam em vermelho, numerados.
+   No celular fica logo antes do formulário; no computador (1200px ou mais), ao lado dele, acompanhando a rolagem. */
+
+.exemplo-trilho { margin: 24px 0 4px; }
+
+.exemplo {
+  position: relative;
+  padding: 18px 14px 14px;
+  background: var(--bilhete);
+  border: 2px solid var(--bilhete-borda);
+  border-radius: 20px;
+  counter-reset: passo;
+}
+
+.exemplo-selo {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 10px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #7a5a00;
+  background: #ffefc2;
+  border-radius: 999px;
+}
+
+.exemplo-titulo {
+  margin: 0;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  font-size: 1.2rem;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--azul-escuro);
+}
+
+.exemplo-dica {
+  margin: 4px 0 14px;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--suave);
+}
+
+.exemplo-passos {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exemplo-passo { counter-increment: passo; }
+
+.exemplo-alvo {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.exemplo-alvo:focus-visible {
+  outline: 3px solid var(--azul-escuro);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+.exemplo-rotulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--azul-escuro);
+}
+
+/* o número do passo (vira ✓ verdinho quando a pessoa já preencheu aquilo no formulário) */
+.exemplo-rotulo::before {
+  content: counter(passo);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: #fff;
+  background: var(--vermelho-exemplo);
+  border-radius: 50%;
+}
+
+.exemplo-caixa {
+  display: grid;
+  gap: 5px;
+  padding: 5px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 2px dashed var(--vermelho-exemplo);
+  border-radius: 14px;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+@media (hover: hover) {
+  .exemplo-alvo:hover .exemplo-caixa { background: var(--vermelho-exemplo-claro); }
+}
+
+.exemplo-passo.feito .exemplo-rotulo::before {
+  content: "✓";
+  background: var(--verde-feito);
+}
+
+.exemplo-passo.feito .exemplo-caixa {
+  background: #f1faf5;
+  border-style: solid;
+  border-color: var(--verde-feito);
+}
+
+/* os pedacinhos de mentirinha, no mesmo jeito do formulário de verdade, só que pequenos */
+.exemplo-entrada {
+  display: block;
+  padding: 6px 10px;
+  font-size: 0.92rem;
+  line-height: 1.3;
+  color: var(--azul-escuro);
+  background: #fbfdff;
+  border: 1.5px solid var(--borda);
+  border-radius: 10px;
+}
+
+.exemplo-chips {
+  display: flex;
+  gap: 4px;
+}
+
+.exemplo-chip {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 5px 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--azul-escuro);
+  background: #fbfdff;
+  border: 1.5px solid var(--borda);
+  border-radius: 9px;
+}
+
+.exemplo-chip.marcado.rosa {
+  color: var(--rosa-forte);
+  background: var(--rosa-claro);
+  border-color: var(--rosa-borda);
+}
+
+.exemplo-chip.marcado.azul {
+  color: var(--azul-forte);
+  background: var(--azul-marcado);
+  border-color: var(--azul);
+}
+
+.exemplo-ou {
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--suave);
+}
+
+.exemplo-mimo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--azul-escuro);
+  background: #fbfdff;
+  border: 1.5px solid var(--borda);
+  border-radius: 10px;
+}
+
+.exemplo-mimo-presente { font-size: 1.1rem; line-height: 1; }
+
+.exemplo-mimo-texto { flex: 1; min-width: 0; text-wrap: balance; }
+
+.exemplo-mimo-marca {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border: 1.5px solid var(--borda);
+  border-radius: 50%;
+}
+
+.exemplo-botao {
+  display: block;
+  padding: 8px 10px;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  text-align: center;
+  color: #fff;
+  background: var(--azul);
+  border-radius: 10px;
+}
+
+/* tocou no exemplo: o lugar de verdade pisca em vermelho */
+.painel .exemplo-pisca {
+  outline: 3px solid var(--vermelho-exemplo);
+  outline-offset: 4px;
+  animation: exemplo-pisca 0.7s ease-in-out 3;
+}
+
+#chamados.exemplo-pisca,
+#escolha-fralda.exemplo-pisca { border-radius: 16px; }
+
+@keyframes exemplo-pisca {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0); }
+  50% { box-shadow: 0 0 0 8px rgba(229, 72, 77, 0.22); }
+}
+
+/* no computador: ao lado do formulário (na sobra da esquerda), acompanhando a rolagem */
+@media (min-width: 1200px) {
+  .exemplo-trilho {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: calc(100% + 32px);
+    width: 270px;
+    margin: 0;
+  }
+  .exemplo {
+    position: sticky;
+    top: 24px;
+  }
+}
+
+@media (min-width: 1320px) {
+  .exemplo-trilho {
+    right: calc(100% + 48px);
+    width: 292px;
+  }
 }
 
 /* ---------- cartões prontos ---------- */

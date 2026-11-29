@@ -49,6 +49,18 @@ const CHA = {
     completa: "Muita gente quis cuidar de mim, e a lista das fraldas ficou completa! 🥹 Então você não precisa trazer nada: o que eu mais quero é você lá no dia, conversando pertinho da barriga da mamãe pra eu ir decorando a sua voz.",
   },
 
+  // O exemplo de como preencher (jm, 29/11): um cartãozinho com os lugares de tocar em vermelho, numerados.
+  // No computador fica ao lado do formulário; no celular, logo antes dele. Os dados são só de exemplo.
+  exemplo: {
+    selo: "exemplo",
+    titulo: "Como preencher",
+    dica: "É só seguir os números. Toque no vermelho que eu te levo até lá! 💙",
+    nome: "Ana Paula",
+    telefone: "(21) 99999-9999",
+    chamado: "titia",
+    tamanho: "M",
+  },
+
   // O mimo é opcional. Quem marcar ganha um recadinho especial no lembrete (um destes).
   mimo: {
     convite: "Também quero levar um mimo",
