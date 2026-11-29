@@ -20,6 +20,7 @@
   /* o exemplo de como preencher: o vermelho mostra onde tocar; o verde, o que já foi feito */
   --vermelho-exemplo: #e5484d;
   --vermelho-exemplo-claro: #fff1f1;
+  --vermelho-texto: #c93a40;
   --verde-feito: #2e9a62;
   --bilhete: #fffaf0;
   --bilhete-borda: #f3e1b8;
@@ -790,6 +791,11 @@ input[type="tel"]:focus {
   color: var(--suave);
 }
 
+.exemplo-chamada {
+  font-weight: 800;
+  color: var(--vermelho-texto);
+}
+
 .exemplo-passos {
   display: grid;
   gap: 10px;
@@ -822,8 +828,9 @@ input[type="tel"]:focus {
 
 .exemplo-rotulo {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 4px 8px;
   font-size: 0.84rem;
   font-weight: 800;
   line-height: 1.2;
@@ -853,7 +860,44 @@ input[type="tel"]:focus {
   background: rgba(255, 255, 255, 0.7);
   border: 2px dashed var(--vermelho-exemplo);
   border-radius: 14px;
-  transition: border-color 0.2s, background-color 0.2s;
+  transition: border-color 0.2s, background-color 0.2s, transform 0.12s;
+}
+
+/* o próximo passo a fazer: "toque aqui 👇" pulando de leve e o quadradinho com o vermelho mais forte */
+.exemplo-toque {
+  display: none;
+  margin-left: auto;
+  padding: 2px 9px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--vermelho-exemplo);
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(229, 72, 77, 0.3);
+}
+
+.exemplo-passo.proximo .exemplo-toque {
+  display: inline-block;
+  animation: exemplo-toque 1.4s ease-in-out infinite;
+}
+
+@keyframes exemplo-toque {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+
+.exemplo-passo.proximo .exemplo-caixa {
+  background: var(--vermelho-exemplo-claro);
+  border-style: solid;
+  box-shadow: 0 0 0 4px rgba(229, 72, 77, 0.16);
+}
+
+/* o passo tocado afunda um tiquinho */
+.exemplo-passo.tocado .exemplo-caixa {
+  background: #ffe1e1;
+  transform: scale(0.98);
 }
 
 @media (hover: hover) {
@@ -964,19 +1008,74 @@ input[type="tel"]:focus {
   border-radius: 10px;
 }
 
-/* tocou no exemplo: o lugar de verdade pisca em vermelho */
+/* tocou no exemplo: o lugar de verdade pisca em vermelho (borda grossa, brilho e um fundinho rosado)... */
 .painel .exemplo-pisca {
-  outline: 3px solid var(--vermelho-exemplo);
-  outline-offset: 4px;
-  animation: exemplo-pisca 0.7s ease-in-out 3;
+  outline: 4px solid var(--vermelho-exemplo);
+  outline-offset: 5px;
+  animation: exemplo-pisca 0.8s ease-in-out 4;
 }
 
+.painel input.exemplo-pisca,
+.mimo .chip.exemplo-pisca { background-color: #fff4f4; }
+
 #chamados.exemplo-pisca,
-#escolha-fralda.exemplo-pisca { border-radius: 16px; }
+#escolha-fralda.exemplo-pisca {
+  border-radius: 16px;
+  background-color: rgba(229, 72, 77, 0.05);
+}
 
 @keyframes exemplo-pisca {
   0%, 100% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0); }
-  50% { box-shadow: 0 0 0 8px rgba(229, 72, 77, 0.22); }
+  50% { box-shadow: 0 0 0 16px rgba(229, 72, 77, 0.28); }
+}
+
+/* ...e um balãozinho "É aqui!" em cima dele, pulando de leve */
+.exemplo-aqui {
+  position: absolute;
+  z-index: 5;
+  padding: 6px 14px;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--vermelho-exemplo);
+  border-radius: 999px;
+  box-shadow: 0 6px 14px rgba(229, 72, 77, 0.35);
+  pointer-events: none;
+  animation: exemplo-aqui-entra 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3) both, exemplo-aqui-pula 0.8s ease-in-out 0.35s 4;
+  transition: opacity 0.35s;
+}
+
+.exemplo-aqui::after {
+  content: "";
+  position: absolute;
+  right: 22px;
+  bottom: -7px;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 8px solid var(--vermelho-exemplo);
+}
+
+/* embaixo do lugar (na fralda): o rabinho fica em cima, apontando pra cima */
+.exemplo-aqui.embaixo::after {
+  top: -7px;
+  bottom: auto;
+  border-top: 0;
+  border-bottom: 8px solid var(--vermelho-exemplo);
+}
+
+.exemplo-aqui.saindo { opacity: 0; }
+
+@keyframes exemplo-aqui-entra {
+  from { opacity: 0; transform: translateY(8px) scale(0.7); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes exemplo-aqui-pula {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
 }
 
 /* no computador: ao lado do formulário (na sobra da esquerda), acompanhando a rolagem */
@@ -998,7 +1097,7 @@ input[type="tel"]:focus {
 @media (min-width: 1320px) {
   .exemplo-trilho {
     right: calc(100% + 48px);
-    width: 292px;
+    width: 310px;
   }
 }
 

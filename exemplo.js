@@ -1,13 +1,16 @@
 // O EXEMPLO DE COMO PREENCHER (jm, 29/11/2026: "facilitar a identificação da onde as pessoas precisam clicar",
 // "tipo um cartão exemplo ao lado"). Um cartãozinho com o formulário de mentirinha e os lugares de tocar em
 // vermelho, numerados. No computador fica ao lado do formulário e acompanha a rolagem; no celular, logo antes dele.
-// Tocar num quadrado vermelho leva até o campo de verdade, que pisca em vermelho. O que a pessoa já preencheu
-// vira um ✓ verdinho. Não muda nada no formulário: só mostra o caminho. Os textos ficam em CHA.exemplo.
+// - O próximo passo a fazer ganha um "toque aqui 👇" (no computador, "clique aqui") e fica com o vermelho mais forte.
+// - Tocar num passo leva até o lugar de verdade, que pisca em vermelho com um balãozinho "É aqui!" em cima.
+// - O que a pessoa já preencheu vira um ✓ verdinho.
+// Não muda nada no formulário: só mostra o caminho. Os textos ficam em CHA.exemplo.
 (() => {
   const E = CHA.exemplo;
   const form = document.getElementById("form");
   const fala = document.querySelector(".fala-do-noah");
-  if (!E || !form || !fala) return;
+  const painel = document.querySelector(".painel");
+  if (!E || !form || !fala || !painel) return;
 
   const $ = (seletor) => document.querySelector(seletor);
   function criar(tag, classe, texto) {
@@ -17,6 +20,9 @@
     return el;
   }
   const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  // no computador (com mouse) é "clique"; no celular, "toque"
+  const comMouse = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const comVerbo = (texto) => (comMouse ? texto.replace(/^Toque/, "Clique").replace(/^toque/, "clique") : texto);
 
   // os pedacinhos do formulário de mentirinha
   const entrada = (texto) => criar("span", "exemplo-entrada", texto);
@@ -58,22 +64,48 @@
       mini: () => [chips(CHA.fraldas.map((f) => f.tamanho), E.tamanho, "azul"),
         criar("span", "exemplo-ou", "ou deixe a mamãe escolher, ou mande um pix")],
       alvo: () => $("#escolha-fralda"),
+      // o "É aqui!" fica embaixo dos tamanhos, apontando pra cima (em cima deles está o texto do Noah, que no PC
+      // vai até a ponta e ficaria coberto); embaixo só tem a linha do "ou"
+      aqui: () => ($("#tamanhos").hidden ? $("#escolha-fralda") : $("#tamanhos")),
+      aquiEmbaixo: true,
       feito: () => !!form.querySelector('input[name="tamanho"]:checked'),
     },
     {
-      id: "mimo", rotulo: "Um mimo, se quiser", mini: () => [mimo()],
+      id: "mimo", rotulo: "Um mimo, se quiser", opcional: true, mini: () => [mimo()],
       alvo: () => $("#mimo"),
       mostrar: () => $(".mimo .chip"),
       feito: () => $("#mimo").checked,
     },
     {
-      id: "botao", rotulo: "No fim, toque aqui", mini: () => [criar("span", "exemplo-botao", textoBotao)],
+      id: "botao", rotulo: "Pra terminar", mini: () => [criar("span", "exemplo-botao", textoBotao)],
       alvo: () => $("#gerar"),
       feito: () => false,
     },
   ];
 
-  // tocar no exemplo: rola até o lugar de verdade, põe o foco nele e faz ele piscar em vermelho
+  // o balãozinho "É aqui!" em cima do lugar de verdade (um só, que muda de lugar)
+  const aqui = criar("span", "exemplo-aqui", E.aqui);
+  aqui.setAttribute("aria-hidden", "true");
+  let tempoAqui = 0;
+  function mostrarAqui(el, embaixo) {
+    clearTimeout(tempoAqui);
+    aqui.classList.remove("saindo");
+    aqui.classList.toggle("embaixo", !!embaixo);
+    aqui.style.animation = "none"; // recomeça o pulinho se tocar de novo
+    painel.append(aqui);
+    const r = el.getBoundingClientRect();
+    const p = painel.getBoundingClientRect();
+    aqui.style.top = `${Math.round(embaixo ? r.bottom - p.top + 10 : r.top - p.top - aqui.offsetHeight - 10)}px`;
+    aqui.style.right = `${Math.max(4, Math.round(p.right - r.right + 6))}px`;
+    void aqui.offsetWidth;
+    aqui.style.animation = "";
+    tempoAqui = setTimeout(() => {
+      aqui.classList.add("saindo");
+      tempoAqui = setTimeout(() => aqui.remove(), 400);
+    }, 3400);
+  }
+
+  // tocar no exemplo: rola até o lugar de verdade, põe o foco nele, ele pisca em vermelho e aparece o "É aqui!"
   const suave = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
   let piscando = null;
   let tempo = 0;
@@ -83,12 +115,15 @@
     el.classList.add("exemplo-pisca");
     piscando = el;
     clearTimeout(tempo);
-    tempo = setTimeout(() => el.classList.remove("exemplo-pisca"), 2200);
+    tempo = setTimeout(() => el.classList.remove("exemplo-pisca"), 3400);
   }
   function irPara(p) {
     const foco = p.alvo();
     if (!foco) return;
     const ver = (p.mostrar && p.mostrar()) || foco;
+    // o passo tocado no cartão também responde (afunda um tiquinho)
+    p.li.classList.add("tocado");
+    setTimeout(() => p.li.classList.remove("tocado"), 250);
     ver.scrollIntoView({ behavior: suave, block: "center" });
     try {
       foco.focus({ preventScroll: true });
@@ -96,6 +131,7 @@
       // sem foco: tudo bem, a piscadinha mostra onde é
     }
     piscar(ver);
+    mostrarAqui((p.aqui && p.aqui()) || ver, p.aquiEmbaixo);
   }
 
   // o cartãozinho (no celular entra logo depois da fala do Noah; no computador o CSS põe ao lado do formulário)
@@ -105,17 +141,23 @@
   cartao.setAttribute("aria-labelledby", "exemplo-titulo");
   const titulo = criar("h2", "exemplo-titulo", E.titulo);
   titulo.id = "exemplo-titulo";
-  cartao.append(criar("span", "exemplo-selo", E.selo), titulo, criar("p", "exemplo-dica", E.dica));
+  const dica = criar("p", "exemplo-dica", `${E.dica} `);
+  dica.append(criar("strong", "exemplo-chamada", comVerbo(E.chamada)));
+  cartao.append(criar("span", "exemplo-selo", E.selo), titulo, dica);
   const lista = criar("ol", "exemplo-passos");
   for (const p of PASSOS) {
     const li = criar("li", "exemplo-passo");
     li.dataset.passo = p.id;
     const botao = criar("button", "exemplo-alvo");
     botao.type = "button";
+    const rotulo = criar("span", "exemplo-rotulo");
+    const toque = criar("span", "exemplo-toque", comVerbo(E.toqueAqui));
+    toque.setAttribute("aria-hidden", "true");
+    rotulo.append(criar("span", "exemplo-rotulo-texto", p.rotulo), toque);
     const caixa = criar("span", "exemplo-caixa");
     caixa.setAttribute("aria-hidden", "true");
     caixa.append(...p.mini());
-    botao.append(criar("span", "exemplo-rotulo", p.rotulo), caixa);
+    botao.append(rotulo, caixa);
     botao.addEventListener("click", () => irPara(p));
     li.append(botao);
     lista.append(li);
@@ -126,16 +168,21 @@
   trilho.append(cartao);
   fala.after(trilho);
 
-  // o que já foi preenchido vira ✓; com a lista das fraldas completa, o passo da fralda some (e os números andam)
+  // o que já foi preenchido vira ✓; o próximo passo (o mimo é opcional, não conta) ganha o "toque aqui";
+  // com a lista das fraldas completa, o passo da fralda some (e os números andam)
   const fralda = PASSOS.find((p) => p.id === "fralda");
+  const ultimo = PASSOS[PASSOS.length - 1];
   function atualizar() {
     fralda.li.hidden = $("#escolha-fralda").classList.contains("lista-completa");
+    const proximo = PASSOS.find((p) => !p.li.hidden && !p.opcional && p !== ultimo && !p.feito()) || ultimo;
     let n = 0;
     for (const p of PASSOS) {
       const feito = p.feito();
       p.li.classList.toggle("feito", feito);
+      p.li.classList.toggle("proximo", p === proximo);
       if (!p.li.hidden) n += 1;
-      p.botao.setAttribute("aria-label", `Passo ${n}: ${p.rotulo}${feito ? " (feito)" : ""}. Toque pra ir até lá.`);
+      p.botao.setAttribute("aria-label",
+        `Passo ${n}: ${p.rotulo}${feito ? " (feito)" : p === proximo ? " (o próximo)" : ""}. ${comVerbo("Toque")} pra ir até lá.`);
     }
   }
   form.addEventListener("input", atualizar);

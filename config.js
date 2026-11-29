@@ -51,10 +51,15 @@ const CHA = {
 
   // O exemplo de como preencher (jm, 29/11): um cartãozinho com os lugares de tocar em vermelho, numerados.
   // No computador fica ao lado do formulário; no celular, logo antes dele. Os dados são só de exemplo.
+  // (jm, 29/11: "precisa ser mais fácil de ver mas não exagera"): o próximo passo ganha um "toque aqui 👇" e,
+  // ao tocar, o lugar de verdade pisca com um "É aqui!" em cima. No computador, "Toque"/"toque" viram "Clique"/"clique".
   exemplo: {
     selo: "exemplo",
     titulo: "Como preencher",
-    dica: "É só seguir os números. Toque no vermelho que eu te levo até lá! 💙",
+    dica: "É só seguir os números.",
+    chamada: "Toque no vermelho que eu te levo até lá! 💙",
+    toqueAqui: "toque aqui 👇",
+    aqui: "É aqui!",
     nome: "Ana Paula",
     telefone: "(21) 99999-9999",
     chamado: "titia",
