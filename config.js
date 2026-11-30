@@ -38,8 +38,9 @@ const CHA = {
   convite: {
     oi: "Oi, titia! Oi, titio! 🥹",
     barriguinha: "Ainda estou aqui na barriguinha da mamãe, mas já estou contando os dias pra conhecer vocês!",
-    tituloAjudinha: "Uma ajudinha do Noah 💙",
-    ajudinha: "Enquanto esse dia não chega, vocês podem me dar uma ajudinha? Escolham uma fraldinha pra mim com muito carinho. Vou precisar de muitas delas nas minhas primeiras aventuras! 👶🏻🩵",
+    // (jm, 29/11: era "Uma ajudinha do Noah" e "me dar uma ajudinha?"; ele trocou "ajudinha" por "fraldinha")
+    tituloAjudinha: "Uma Fraldinha para o Noah 💙",
+    ajudinha: "Enquanto esse dia não chega, vocês podem me dar uma fraldinha? Escolham uma fraldinha pra mim com muito carinho. Vou precisar de muitas delas nas minhas primeiras aventuras! 👶🏻🩵",
     mamaeEscolhe: "E se vocês deixarem… a mamãe pode escolher o tamanho por vocês, pensando no que vou precisar quando chegar.",
     pedidoMamae: "Pode escolher por mim, mamãe! 🥰",
     botaoMamae: "Deixo a mamãe escolher 💙",

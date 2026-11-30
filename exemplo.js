@@ -60,7 +60,8 @@
       feito: () => !!telefoneValido($("#telefone").value),
     },
     {
-      id: "fralda", rotulo: `Uma fraldinha pro ${CHA.bebe}`,
+      // o mesmo título da parte das fraldas no formulário (sem o emoji do fim), pra pessoa achar fácil
+      id: "fralda", rotulo: CHA.convite.tituloAjudinha.replace(/[^\p{L}\p{N}]+$/u, ""),
       mini: () => [chips(CHA.fraldas.map((f) => f.tamanho), E.tamanho, "azul"),
         criar("span", "exemplo-ou", "ou deixe a mamãe escolher, ou mande um pix")],
       alvo: () => $("#escolha-fralda"),
