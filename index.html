@@ -9,19 +9,19 @@
   <meta property="og:title" content="Chá do Noah 💙">
   <meta property="og:description" content="Oi, titia! Oi, titio! Escolha uma fraldinha pro Noah e ganhe um recado dele só pra você.">
   <meta property="og:url" content="https://jm-dataanalytics.github.io/cha-do-noah/">
-  <meta property="og:image" content="https://jm-dataanalytics.github.io/cha-do-noah/img/previa.png?v=13">
+  <meta property="og:image" content="https://jm-dataanalytics.github.io/cha-do-noah/img/previa.png?v=14">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="theme-color" content="#D3E8FA">
   <link rel="icon" href="img/icone.svg" type="image/svg+xml">
   <link rel="icon" href="img/noah.ico" sizes="any">
   <link rel="apple-touch-icon" href="img/icone-180.png">
-  <link rel="manifest" href="manifest.webmanifest?v=13">
+  <link rel="manifest" href="manifest.webmanifest?v=14">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
   <!-- o ?v= muda a cada versão: assim o navegador nunca mistura arquivo novo com velho -->
-  <link rel="stylesheet" href="estilo.css?v=13">
+  <link rel="stylesheet" href="estilo.css?v=14">
 </head>
 <body>
   <div class="ceu" aria-hidden="true">
@@ -41,8 +41,13 @@
     </header>
 
     <div class="painel-espiado">
-      <div class="espia espia-esquerda" data-bicho="urso" data-parte="cabeca" aria-hidden="true"></div>
-      <div class="espia espia-direita" data-bicho="coelho" data-parte="cabeca" aria-hidden="true"></div>
+      <!-- o ursinho de aquarela desce de balão e pousa no canto do formulário (igual no cartão do recado);
+           o coelhinho espia do outro lado -->
+      <picture class="ursinho-pousando" aria-hidden="true">
+        <source srcset="img/ursinho-voando.webp?v=13" type="image/webp">
+        <img src="img/ursinho-voando.png?v=13" alt="" width="380" height="480">
+      </picture>
+      <div class="espia espia-esquerda" data-bicho="coelho" data-parte="cabeca" aria-hidden="true"></div>
       <section class="painel" aria-label="Pegar meus cartões">
         <div class="fala-do-noah">
           <p class="fala-oi" id="convite-oi"></p>
@@ -103,8 +108,7 @@
         </form>
         <p class="privacidade" id="privacidade"></p>
       </section>
-      <div class="espia espia-esquerda frente" data-bicho="urso" data-parte="patas" aria-hidden="true"></div>
-      <div class="espia espia-direita frente" data-bicho="coelho" data-parte="patas" aria-hidden="true"></div>
+      <div class="espia espia-esquerda frente" data-bicho="coelho" data-parte="patas" aria-hidden="true"></div>
     </div>
 
     <section class="resultado" id="resultado" hidden>
@@ -147,13 +151,26 @@
     </section>
   </main>
 
-  <footer class="rodape">Feito com muito amor pro Noah <span class="rodape-coracao">♥</span></footer>
+  <!-- no fim da página: os balões e o ursinho sentado de aquarela saindo das nuvens (igual no cartão do lembrete) -->
+  <footer class="rodape">
+    <picture class="rodape-baloes" aria-hidden="true">
+      <source srcset="img/baloes.webp?v=13" type="image/webp">
+      <img src="img/baloes.png?v=13" alt="" width="213" height="340" loading="lazy">
+    </picture>
+    <picture class="rodape-ursinho" aria-hidden="true">
+      <source srcset="img/ursinho-sentado.webp?v=13" type="image/webp">
+      <img src="img/ursinho-sentado.png?v=13" alt="" width="234" height="320" loading="lazy">
+    </picture>
+    <svg class="rodape-nuvem rodape-nuvem-1" viewBox="0 0 160 76" aria-hidden="true"><circle cx="36" cy="46" r="26"/><circle cx="72" cy="32" r="30"/><circle cx="112" cy="42" r="24"/><rect x="30" y="44" width="104" height="28" rx="14"/></svg>
+    <svg class="rodape-nuvem rodape-nuvem-2" viewBox="0 0 160 76" aria-hidden="true"><circle cx="36" cy="46" r="26"/><circle cx="72" cy="32" r="30"/><circle cx="112" cy="42" r="24"/><rect x="30" y="44" width="104" height="28" rx="14"/></svg>
+    <p class="rodape-texto">Feito com muito amor pro Noah <span class="rodape-coracao">♥</span></p>
+  </footer>
 
-  <script src="config.js?v=13"></script>
-  <script src="nomes.js?v=13"></script>
-  <script src="desenhos.js?v=13"></script>
-  <script src="cartoes.js?v=13"></script>
-  <script src="app.js?v=13"></script>
-  <script src="exemplo.js?v=13"></script>
+  <script src="config.js?v=14"></script>
+  <script src="nomes.js?v=14"></script>
+  <script src="desenhos.js?v=14"></script>
+  <script src="cartoes.js?v=14"></script>
+  <script src="app.js?v=14"></script>
+  <script src="exemplo.js?v=14"></script>
 </body>
 </html>

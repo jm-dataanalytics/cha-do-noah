@@ -138,7 +138,7 @@ h1 {
   --w: 96px;
   position: relative;
   max-width: 520px;
-  margin: 92px auto 0;
+  margin: 148px auto 0; /* o céu onde o ursinho de aquarela desce (sem encostar na data) */
 }
 
 .espia {
@@ -1362,11 +1362,74 @@ input[type="tel"]:focus {
   cursor: pointer;
 }
 
+/* ---------- o ursinho de aquarela (jm, 05/12: "na página também o urso... deixa ele perfeito") ---------- */
+
+/* em cima: ele desce de balão e pousa no canto do formulário, com os pezinhos atrás dele (igual no cartão
+   do recado). Fica pra fora do formulário só o que couber na sobra do lado (no celular, quase nada). */
+.ursinho-pousando {
+  position: absolute;
+  z-index: 0;
+  right: calc(-1 * min(84px, (100vw - 100%) / 2 - 6px));
+  bottom: calc(100% - 12px);
+  width: 116px;
+  pointer-events: none;
+  animation: pousar 1.5s cubic-bezier(0.22, 0.8, 0.3, 1) 0.15s both, pairar 5s ease-in-out 1.65s infinite;
+}
+
+.ursinho-pousando img,
+.rodape picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@keyframes pousar {
+  from { opacity: 0; transform: translateY(-70px) rotate(-4deg); }
+  to { opacity: 1; transform: translateY(0) rotate(0); }
+}
+
+@keyframes pairar {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-7px) rotate(1.2deg); }
+}
+
+/* embaixo: os balões e o ursinho sentado saindo das nuvens, com o "Feito com muito amor" no meio
+   (igual no cartão do lembrete) */
 .rodape {
-  padding: 8px 16px 28px;
+  position: relative;
+  max-width: 640px;
+  margin: 18px auto 0;
+  padding: 0 92px;
+}
+
+.rodape-baloes,
+.rodape-ursinho {
+  position: absolute;
+  bottom: 0;
+}
+
+.rodape-baloes { left: 10px; bottom: 6px; width: 74px; }
+.rodape-ursinho { right: 8px; width: 88px; }
+
+/* as nuvens têm a parte de baixo reta: ficam assentadas no fim da página, cobrindo só os pezinhos */
+.rodape-nuvem {
+  position: absolute;
+  bottom: -2px;
+  fill: #fff;
+}
+
+.rodape-nuvem-1 { left: 0; width: 112px; }
+.rodape-nuvem-2 { right: 0; width: 118px; }
+
+.rodape-texto {
+  position: relative;
+  margin: 0;
+  padding: 70px 0 30px;
   font-size: 0.9rem;
   font-weight: 700;
+  line-height: 1.4;
   text-align: center;
+  text-wrap: balance;
   color: var(--suave);
 }
 
@@ -1380,6 +1443,19 @@ input[type="tel"]:focus {
     margin-top: 112px;
   }
   .painel { padding: 28px 28px 24px; }
+  .ursinho-pousando { width: 170px; }
+  .rodape { padding: 0 150px; }
+  .rodape-baloes { left: 28px; width: 104px; }
+  .rodape-ursinho { right: 24px; width: 122px; }
+  .rodape-nuvem-1 { left: 0; width: 160px; }
+  .rodape-nuvem-2 { right: 0; width: 168px; }
+  .rodape-texto { padding: 118px 0 40px; }
+}
+
+/* tablet em pé: o título ainda é largo, então o ursinho fica um pouco menor e o céu um pouco mais alto */
+@media (min-width: 600px) and (max-width: 767px) {
+  .painel-espiado { margin-top: 162px; }
+  .ursinho-pousando { width: 132px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
