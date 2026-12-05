@@ -138,7 +138,7 @@ h1 {
   --w: 96px;
   position: relative;
   max-width: 520px;
-  margin: 148px auto 0; /* o céu onde o ursinho de aquarela desce (sem encostar na data) */
+  margin: 158px auto 0; /* o céu onde o ursinho de aquarela desce (mesmo pairando, fica a ~15px da data) */
 }
 
 .espia {
