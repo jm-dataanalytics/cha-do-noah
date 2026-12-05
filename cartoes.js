@@ -17,8 +17,43 @@ const CARTOES = (() => {
   const nunito = (peso, t) => `${peso} ${t}px Nunito, sans-serif`;
   const BRANCO_NUVEM = "rgba(255,255,255,0.95)";
 
+  // as aquarelas do ursinho com balões (jm, 05/12: "adequa elas para o fundo do cartão"): no recado, o ursinho
+  // desce de balão e pousa no cartão; no lembrete, os balões e o ursinho sentado ficam embaixo, nas nuvens.
+  // Vão em WebP (leve); aparelho antigo que não abre WebP pega o PNG. Se nenhuma chegar (sem internet),
+  // o cartão sai do jeito de antes, com o ursinho, o coelhinho e o elefantinho desenhados.
+  const ARTE = { voando: "ursinho-voando", baloes: "baloes", sentado: "ursinho-sentado" };
+  const arte = {};
+  let arteProntas = null;
+  function carregarArte() {
+    if (!arteProntas) {
+      const pedidos = Object.entries(ARTE).map(([chave, nome]) => new Promise((ok) => {
+        const img = new Image();
+        img.onload = () => {
+          arte[chave] = img;
+          ok();
+        };
+        img.onerror = () => {
+          if (img.src.includes(".webp")) img.src = `img/${nome}.png?v=13`;
+          else ok();
+        };
+        img.src = `img/${nome}.webp?v=13`;
+      }));
+      // sem internet não espera pra sempre: depois de 5 s desenha com o que já tiver chegado
+      arteProntas = Promise.race([Promise.all(pedidos), new Promise((ok) => setTimeout(ok, 5000))]).then(() => arte);
+    }
+    return arteProntas;
+  }
+
+  // desenha a aquarela com a altura dada (a largura sai da proporção da imagem)
+  function aquarela(ctx, img, x, y, alto) {
+    const largura = (alto * img.naturalWidth) / img.naturalHeight;
+    ctx.drawImage(img, x, y, largura, alto);
+    return largura;
+  }
+
   let fontesProntas = null;
   function carregarFontes() {
+    carregarArte(); // as aquarelas também já vão baixando
     if (!fontesProntas) {
       const pedidos = ["700 60px Fredoka", "600 60px Fredoka", "600 40px Nunito", "700 40px Nunito", "800 40px Nunito"];
       const carregar = document.fonts
@@ -165,25 +200,30 @@ const CARTOES = (() => {
     return tam;
   }
 
-  // cartão 1: o recado do Noah, só daquela pessoa (o ursinho e o coelhinho espiam por cima).
+  // cartão 1: o recado do Noah, só daquela pessoa. Em cima, à direita, o ursinho de aquarela desce de balão e
+  // pousa no cartão, e o coelhinho espia do outro lado (sem a aquarela: o ursinho e o coelhinho desenhados espiam).
   // Mais alto que o lembrete (1080 x 1620): as mensagens são cartinhas de verdade (jm: "pode e deve ser maior").
   const ALTURA_RECADO = 1620;
   async function recado(d) {
     await carregarFontes();
+    const { voando } = await carregarArte();
     const tela = novaTela(LARGURA, ALTURA_RECADO);
     const ctx = tela.getContext("2d");
     fundo(ctx, LARGURA, ALTURA_RECADO, ["#D3E8FA", "#EAF4FD", "#FFF3E3"]);
     nuvem(ctx, -40, 222, 1.7);
-    nuvem(ctx, 850, 166, 1.3, "rgba(255,255,255,0.9)");
     nuvem(ctx, -60, 1612, 1.3, "rgba(255,255,255,0.9)");
     nuvem(ctx, 860, 1606, 1.4, "rgba(255,255,255,0.9)");
     estrela(ctx, 160, 72, 15, COR.amarelo);
-    estrela(ctx, 930, 290, 13, COR.amarelo);
     estrela(ctx, 62, 410, 9, COR.azulClaro);
-    estrela(ctx, 1012, 410, 10, COR.amarelo);
     estrela(ctx, 300, 146, 12, "#FFFFFF", 4, 0.35);
-    estrela(ctx, 792, 90, 11, "#FFFFFF", 4, 0.35);
-    estrela(ctx, 734, 318, 9, COR.azulClaro, 4, 0.35);
+    if (!voando) {
+      // o lado direito de antes (com a aquarela, ali fica o ursinho com os balões)
+      nuvem(ctx, 850, 166, 1.3, "rgba(255,255,255,0.9)");
+      estrela(ctx, 930, 290, 13, COR.amarelo);
+      estrela(ctx, 1012, 410, 10, COR.amarelo);
+      estrela(ctx, 792, 90, 11, "#FFFFFF", 4, 0.35);
+      estrela(ctx, 734, 318, 9, COR.azulClaro, 4, 0.35);
+    }
 
     ctx.fillStyle = COR.azul;
     ctx.font = nunito(800, 30);
@@ -192,11 +232,18 @@ const CARTOES = (() => {
     DESENHOS.desenhar(ctx, DESENHOS.bebe, LARGURA / 2 - 160, 102, 320);
 
     const topo = 456;
-    DESENHOS.espiar(ctx, DESENHOS.urso, "cabeca", 215, topo, 190);
-    DESENHOS.espiar(ctx, DESENHOS.coelho, "cabeca", 870, topo, 170);
+    if (voando) {
+      // o ursinho fica com os pezinhos um tiquinho atrás do cartão, como se tivesse acabado de pousar
+      const alto = 460;
+      const largura = (alto * voando.naturalWidth) / voando.naturalHeight;
+      aquarela(ctx, voando, LARGURA - 14 - largura, topo + 14 - alto, alto);
+    }
+    const espiam = voando
+      ? [[DESENHOS.coelho, 215, 170]]
+      : [[DESENHOS.urso, 215, 190], [DESENHOS.coelho, 870, 170]];
+    for (const [bicho, x, tam] of espiam) DESENHOS.espiar(ctx, bicho, "cabeca", x, topo, tam);
     painel(ctx, 60, topo, 960, 1040, 60);
-    DESENHOS.espiar(ctx, DESENHOS.urso, "patas", 215, topo, 190);
-    DESENHOS.espiar(ctx, DESENHOS.coelho, "patas", 870, topo, 170);
+    for (const [bicho, x, tam] of espiam) DESENHOS.espiar(ctx, bicho, "patas", x, topo, tam);
 
     bloco(ctx, d.saudacao, {
       x: 110, y: topo + 36, largura: 860, altura: 112,
@@ -227,6 +274,7 @@ const CARTOES = (() => {
   // o pix, com a chave, se a pessoa escolheu o pix)
   async function lembrete(d) {
     await carregarFontes();
+    const { baloes, sentado } = await carregarArte();
     const tela = novaTela(LARGURA, ALTURA);
     const ctx = tela.getContext("2d");
     fundo(ctx, LARGURA, ALTURA, ["#FFF3E3", "#F3F8FD", "#D3E8FA"]);
@@ -361,8 +409,17 @@ const CARTOES = (() => {
     }
     const fimConteudo = y + alturaInfo;
 
-    // embaixo: o coelhinho e o elefantinho espiando de trás das nuvens (só se couber sem encostar no texto)
-    const comBichinhos = fimConteudo <= 1136;
+    // embaixo: os balões (à esquerda) e o ursinho sentado (à direita), de aquarela, saindo de trás das nuvens.
+    // Encolhem quando tem mais coisa no cartão (o mimo) pra não encostar no texto.
+    // Sem a aquarela: o coelhinho e o elefantinho desenhados espiando (só se couber sem encostar no texto).
+    const comAquarela = baloes && sentado;
+    const alto = Math.min(300, 1372 - fimConteudo - 18);
+    if (comAquarela && alto >= 150) {
+      aquarela(ctx, baloes, 34, 1372 - alto * 1.08, alto * 1.08);
+      const largura = (alto * sentado.naturalWidth) / sentado.naturalHeight;
+      aquarela(ctx, sentado, LARGURA - 34 - largura, 1372 - alto, alto);
+    }
+    const comBichinhos = !comAquarela && fimConteudo <= 1136;
     if (comBichinhos) {
       DESENHOS.espiar(ctx, DESENHOS.coelho, "cabeca", 128, 1268, 150);
       DESENHOS.espiar(ctx, DESENHOS.elefante, "cabeca", 958, 1266, 170);
