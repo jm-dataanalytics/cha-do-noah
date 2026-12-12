@@ -82,7 +82,7 @@ function sortearUm(pessoas, r = aleatorio()) {
 
   $("#rostinho").innerHTML = DESENHOS.iconeSvg(true);
   const [ano, mes, dia] = CHA.data.split("-").map(Number);
-  $("#data").textContent = comMaiuscula(new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(ano, mes - 1, dia)));
+  $("#data").textContent = comMaiuscula(new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(ano, mes - 1, dia))) + (CHA.horario ? ` · ${CHA.horario}` : "");
 
   // ---------- quem está no sorteio ----------
 
@@ -344,14 +344,18 @@ function sortearUm(pessoas, r = aleatorio()) {
       return true;
     }
     if (r && r.erro === "pin") return false;
-    // sem internet na festa: usa a última lista que veio neste aparelho
+    // sem internet na festa (ou a senha bloqueada por uns minutos, depois de muitas erradas):
+    // usa a última lista que veio neste aparelho
+    const bloqueada = !!(r && r.erro === "espera");
     const salva = ler(LISTA_SALVA);
     if (salva && salva.lista) {
       lista = salva.lista;
       const quando = new Date(salva.quando);
-      aviso.textContent = `Sem internet agora: usando a lista guardada neste aparelho${isNaN(quando) ? "" : ` (de ${quando.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })})`}.`;
+      aviso.textContent = `${bloqueada ? "A senha está bloqueada por uns minutos" : "Sem internet agora"}: usando a lista guardada neste aparelho${isNaN(quando) ? "" : ` (de ${quando.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })})`}.`;
     } else {
-      aviso.textContent = "Não consegui falar com a planilha. Confira a internet e toque em Atualizar a lista.";
+      aviso.textContent = bloqueada
+        ? "Muitas senhas erradas seguidas: por segurança, a planilha não aceita senha por 15 minutos. Depois toque em Atualizar a lista."
+        : "Não consegui falar com a planilha. Confira a internet e toque em Atualizar a lista.";
     }
     return true;
   }

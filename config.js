@@ -11,7 +11,7 @@ const CHA = {
   data: "2027-01-16",
 
   // o que ficar vazio ("") não aparece no lembrete
-  horario: "",   // ex.: "15h"
+  horario: "15h00", // jm, 12/12: "o HORARIO é 15h00". Vai junto com a data (página, cartões e WhatsApp), só no convite
   // onde é o chá (jm, 12/12), do jeito que ele escreveu: aparece no convite (com o botão do mapa), no lembrete
   // e no WhatsApp. Só no link do convite: os links do papai e da mamãe não mostram o endereço.
   local: [

@@ -285,7 +285,7 @@ const CARTOES = (() => {
       estrela(ctx, LARGURA / 2 - 64, 1560, 8, COR.azulClaro, 4, 0.35);
       estrela(ctx, LARGURA / 2 + 64, 1560, 8, COR.azulClaro, 4, 0.35);
     } else {
-      linha(ctx, d.dataExtenso, LARGURA / 2, 1556, 940, (t) => nunito(700, t), 32, 24, COR.suave);
+      linha(ctx, CHA.horario ? `${d.dataExtenso} · ${CHA.horario}` : d.dataExtenso, LARGURA / 2, 1556, 940, (t) => nunito(700, t), 32, 24, COR.suave);
     }
     return tela;
   }
@@ -505,7 +505,7 @@ const CARTOES = (() => {
     const xTexto = 815;
     linha(ctx, LINK ? "UM RECADINHO DO" : "VEM AÍ O", xTexto, 150, 640, (t) => nunito(800, t), 30, 20, COR.azul);
     linha(ctx, LINK ? CHA.bebe : CHA.titulo, xTexto, 236, 660, (t) => fredoka(700, t), 104, 60, COR.azulEscuro);
-    linha(ctx, LINK ? semEmoji(LINK.subtitulo) : d.dataExtenso, xTexto, 316, 660, (t) => nunito(700, t), 34, 22, COR.texto);
+    linha(ctx, LINK ? semEmoji(LINK.subtitulo) : CHA.horario ? `${d.dataExtenso} · ${CHA.horario}` : d.dataExtenso, xTexto, 316, 660, (t) => nunito(700, t), 34, 22, COR.texto);
     ctx.save();
     ctx.shadowColor = "rgba(79, 134, 198, 0.35)";
     ctx.shadowBlur = 24;

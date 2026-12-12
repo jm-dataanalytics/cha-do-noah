@@ -1,5 +1,6 @@
-// Página do jm: os 3 links (convite, papai e mamãe), quem já preencheu (e a lista em Excel), a contagem das
-// fraldas, o link do sorteio, as 100 mensagens e o botão de limpar.
+// Página do jm: os 3 links (convite, papai e mamãe), quem já preencheu (com o "Tirar" de cada pessoa e o
+// "Atualizar"), a lista em Excel, a contagem das fraldas, o link do sorteio, as 100 mensagens e o botão de limpar.
+// Tudo com a senha, que é conferida na planilha (o site não sabe a senha).
 (() => {
   const $ = (seletor) => document.querySelector(seletor);
   const url = CHA.planilha;
@@ -12,7 +13,7 @@
   $("#rostinho").innerHTML = DESENHOS.iconeSvg(true);
   const [ano, mes, dia] = CHA.data.split("-").map(Number);
   const data = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(ano, mes - 1, dia));
-  $("#data").textContent = data.charAt(0).toUpperCase() + data.slice(1);
+  $("#data").textContent = data.charAt(0).toUpperCase() + data.slice(1) + (CHA.horario ? ` · ${CHA.horario}` : "");
 
   const criar = (tag, classe, texto) => {
     const el = document.createElement(tag);
@@ -142,13 +143,21 @@
 
     const lista = $("#lista");
     lista.replaceChildren();
+    $("#quantos").textContent = `(${r.pessoal.length})`;
     if (!r.pessoal.length) lista.append(criar("li", "vazio", "Ninguém preencheu ainda."));
     const quemGanhou = {};
     // a mais nova primeiro; o Nº é a ordem em que preencheram (o mesmo do Excel e do sorteio)
     r.pessoal.forEach((p, i) => (p.numero = i + 1));
     for (const p of r.pessoal.slice().reverse()) {
       const item = criar("li", "pessoa");
-      item.append(criar("span", "numero", `${p.numero}. `), criar("strong", "", `${p.nome}${p.chamado ? ` (${p.chamado})` : ""}`));
+      const cabeca = criar("div", "pessoa-cabeca");
+      cabeca.append(criar("span", "numero", `${p.numero}. `), criar("strong", "", `${p.nome}${p.chamado ? ` (${p.chamado})` : ""}`));
+      // tirar só esta pessoa da lista (jm, 12/12: "somente eu ter um acesso pra zerar ou tirar algum")
+      const tirar = criar("button", "botao-tirar", "Tirar");
+      tirar.type = "button";
+      tirar.setAttribute("aria-label", `Tirar ${p.nome} da lista`);
+      tirar.addEventListener("click", () => tirarDaLista(p, tirar));
+      item.append(cabeca, tirar);
       const quando = new Date(p.quando);
       const detalhes = [
         p.fralda ? `Fralda ${p.fralda}${p.quemEscolheu === "a mamãe" ? " (a mamãe escolheu)" : ""}`
@@ -175,8 +184,16 @@
   async function entrar(senha) {
     $("#aviso-pin").textContent = "";
     const r = await pedir({ acao: "lista", pin: senha, metas });
-    if (!r) return ($("#aviso-pin").textContent = "Não consegui falar com a planilha. Confira a internet e tente de novo.");
-    if (!r.ok) return ($("#aviso-pin").textContent = "Senha errada.");
+    if (!r) {
+      $("#aviso-pin").textContent = "Não consegui falar com a planilha. Confira a internet e tente de novo.";
+      return false;
+    }
+    if (!r.ok) {
+      $("#aviso-pin").textContent = r.erro === "espera"
+        ? "Muitas senhas erradas seguidas: por segurança, a planilha não aceita senha por 15 minutos. Depois tente de novo."
+        : "Senha errada.";
+      return false;
+    }
     pin = senha;
     try {
       localStorage.setItem(MEMORIA, senha);
@@ -184,7 +201,39 @@
       // sem memória: pede a senha da próxima vez
     }
     mostrar(r);
+    return true;
   }
+
+  // tira uma pessoa só: ela vai para a aba "Arquivo" da planilha (nada se perde) e a fralda dela fica livre
+  async function tirarDaLista(p, botao) {
+    const fralda = p.fralda ? ` A fralda ${p.fralda} fica livre de novo.` : "";
+    if (!confirm(`Tirar "${p.nome}" da lista?\n\nVai para a aba "Arquivo" da planilha (nada se perde).${fralda}`)) return;
+    botao.disabled = true;
+    botao.textContent = "Tirando...";
+    const r = await pedir({ acao: "tirar", pin, quando: p.quando, whatsapp: p.whatsapp, nome: p.nome, metas });
+    const aviso = $("#aviso-lista");
+    aviso.textContent = r && r.ok ? `Pronto! "${p.nome}" saiu da lista e foi para o Arquivo da planilha.`
+      : r && r.erro === "nao-achei" ? `"${p.nome}" já não estava mais na lista.`
+      : "Não consegui tirar. Confira a internet e tente de novo.";
+    aviso.classList.toggle("ruim", !(r && (r.ok || r.erro === "nao-achei")));
+    if (!(await entrar(pin))) {
+      botao.disabled = false;
+      botao.textContent = "Tirar";
+    }
+  }
+
+  // pega a lista de novo, pra ver quem acabou de preencher
+  $("#atualizar").addEventListener("click", async () => {
+    const botao = $("#atualizar");
+    const aviso = $("#aviso-lista");
+    botao.disabled = true;
+    botao.textContent = "Atualizando...";
+    const ok = await entrar(pin);
+    aviso.classList.toggle("ruim", !ok);
+    aviso.textContent = ok ? `Lista atualizada às ${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}.` : "Não consegui atualizar. Confira a internet e tente de novo.";
+    botao.disabled = false;
+    botao.textContent = "🔄 Atualizar";
+  });
 
   $("#form-pin").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -218,7 +267,8 @@
   });
 
   $("#limpar").addEventListener("click", async () => {
-    if (!confirm("Limpar o pessoal? Quem preencheu vai para o Arquivo da planilha e a contagem começa do zero.")) return;
+    const quantas = ultima ? ultima.pessoal.length : 0;
+    if (!confirm(`Tirar TODO MUNDO da lista (${quantas} ${quantas === 1 ? "pessoa" : "pessoas"})?\n\nVai tudo para o Arquivo da planilha e a contagem começa do zero. Para tirar uma pessoa só, use o "Tirar" dela.`)) return;
     const r = await pedir({ acao: "limpar", pin });
     $("#aviso-limpar").textContent = r && r.ok ? `Pronto! ${r.limpos} ${r.limpos === 1 ? "pessoa foi" : "pessoas foram"} para o Arquivo. Pode mandar o link 💙` : "Não consegui limpar. Tente de novo.";
     entrar(pin);

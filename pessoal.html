@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="estilo.css?v=18">
+  <link rel="stylesheet" href="estilo.css?v=19">
   <style>
     .pagina-pessoal { max-width: 640px; }
     .topo-pessoal { text-align: center; margin-bottom: 18px; }
@@ -56,6 +56,19 @@
     .botao-whats-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; font-weight: 800; color: #fff; text-decoration: none; background: var(--verde-whatsapp); border-radius: 12px; }
     .por-link span, .mimos span { white-space: nowrap; }
     @media (min-width: 600px) { .link-botoes { grid-template-columns: auto auto; justify-content: start; } }
+    /* Quem já preencheu: o número, o Atualizar e o Tirar de cada pessoa (jm, 12/12) */
+    .titulo-com-botao { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; margin: 0 0 12px; }
+    .titulo-com-botao h2 { margin: 0; }
+    .quantos { font-weight: 600; color: var(--suave); }
+    .botao-atualizar { flex: none; margin-left: auto; min-height: 40px; padding: 6px 12px; font: inherit; font-size: 0.9rem; font-weight: 800; color: var(--azul-forte); background: #fff; border: 2px solid var(--azul-marcado); border-radius: 12px; cursor: pointer; }
+    .botao-atualizar:disabled { opacity: 0.6; cursor: default; }
+    .pessoa { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: start; }
+    .pessoa .detalhes { grid-column: 1 / -1; }
+    .botao-tirar { min-height: 36px; padding: 4px 12px; font: inherit; font-size: 0.85rem; font-weight: 800; color: #b13b30; background: #fff; border: 2px solid #f0cdc8; border-radius: 10px; cursor: pointer; }
+    .botao-tirar:hover { background: #fdf1ef; }
+    .botao-tirar:disabled { opacity: 0.6; cursor: default; }
+    .ok.ruim { color: #b13b30; }
+    #quem-preencheu .fala + .fala { margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -91,6 +104,16 @@
         <p class="mimos" id="mimos"></p>
         <p class="nota-completa" id="nota-completa" hidden>A lista completou 💙 Quem preencher agora ganha os cartões do mesmo jeito e não precisa trazer fralda.</p>
       </section>
+      <section class="painel" id="quem-preencheu">
+        <div class="titulo-com-botao">
+          <h2>Quem já preencheu&nbsp;<span class="quantos" id="quantos"></span></h2>
+          <button class="botao-atualizar" id="atualizar" type="button">🔄 Atualizar</button>
+        </div>
+        <p class="fala">Cada pessoa que faz os cartões entra aqui na mesma hora (e na planilha "Chá do Noah - Pessoal", no seu Google Drive). A mais nova aparece primeiro.</p>
+        <p class="fala">Para tirar alguém, toque em "Tirar": a pessoa vai para a aba "Arquivo" da planilha (nada se perde) e a fralda dela fica livre de novo.</p>
+        <p class="ok" id="aviso-lista" role="status"></p>
+        <ul class="lista" id="lista"></ul>
+      </section>
       <section class="painel">
         <h2>A lista em Excel</h2>
         <p class="fala">Nome, WhatsApp, fralda, mimo e uma coluna pra marcar quem chegou. Já sai pronta pra imprimir.</p>
@@ -105,13 +128,9 @@
       </section>
       <section class="painel" id="zerar">
         <h2>🧹 Zerar a lista</h2>
-        <p class="fala">Pode usar sempre que quiser testar: quem preencheu (pelos 3 links) vai pra aba "Arquivo" da planilha (nada se perde), e as fraldas e as mensagens começam do zero. Antes de mandar os links de verdade, zere uma última vez.</p>
+        <p class="fala">Tira <strong>todo mundo</strong> da lista de uma vez (pelos 3 links): vai tudo para a aba "Arquivo" da planilha (nada se perde), e as fraldas e as mensagens começam do zero. Para tirar uma pessoa só, use o "Tirar" em "Quem já preencheu".</p>
         <button class="botao botao-perigo" id="limpar" type="button">🧹 Limpar o pessoal</button>
         <p class="ok" id="aviso-limpar" role="status"></p>
-      </section>
-      <section class="painel">
-        <h2>Quem já preencheu</h2>
-        <ul class="lista" id="lista"></ul>
       </section>
     </div>
 
@@ -122,9 +141,9 @@
 
   </main>
 
-  <script src="config.js?v=18"></script>
-  <script src="desenhos.js?v=18"></script>
-  <script src="lista-excel.js?v=18"></script>
-  <script src="pessoal.js?v=18"></script>
+  <script src="config.js?v=19"></script>
+  <script src="desenhos.js?v=19"></script>
+  <script src="lista-excel.js?v=19"></script>
+  <script src="pessoal.js?v=19"></script>
 </body>
 </html>

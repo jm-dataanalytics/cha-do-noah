@@ -243,7 +243,8 @@ const PLANILHA = (() => {
   } else {
     $("#titulo").textContent = CHA.titulo;
   }
-  $("#data").textContent = LINK ? LINK.subtitulo : dataPorExtenso();
+  // o horário vai junto com a data (jm, 12/12); "2027 · 15h00" não quebra no meio
+  $("#data").textContent = LINK ? LINK.subtitulo : CHA.horario ? `${dataPorExtenso()}\u00A0·\u00A0${CHA.horario}` : dataPorExtenso();
   // o endereço (só no convite): o condomínio em negrito, o resto embaixo e o botão que abre o mapa
   if (!LINK && partesDoEndereco().length) {
     const [lugar, ...resto] = partesDoEndereco();
