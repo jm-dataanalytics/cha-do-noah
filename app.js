@@ -151,11 +151,11 @@ function textoDoWhatsApp(d, link) {
       ? `Lembrete: *${CHA.levar}*, tamanho *${d.fralda.tamanho}* (${d.fralda.nome}). ${LINK.entregar}`
       : `Lembrete: no dia do chá, levar *${CHA.levar}*, tamanho *${d.fralda.tamanho}* (${d.fralda.nome}).`);
   } else if (d.pix) {
-    linhas.push(`Lembrete: o pix pro ${CHA.bebe} 💙 Chave (${CHA.pix.tipoChave}): *${CHA.pix.chave}* (${CHA.pix.banco}). ${CHA.pix.valor}.`);
+    linhas.push(`Lembrete: o pix para o ${CHA.bebe} 💙 Chave (${CHA.pix.tipoChave}): *${CHA.pix.chave}* (${CHA.pix.banco}). ${CHA.pix.valor}.`);
   } else {
     linhas.push(LINK ? "As fraldas da lista já estão garantidas: não precisa mandar nada! 💙" : "Lembrete: as fraldas da lista já estão garantidas, então é só levar você! 💙");
   }
-  if (d.mimo) linhas.push(`🎁 E o mimo: *${d.mimoItem || `um mimo pro ${CHA.bebe}`}*. ${d.mimo}`);
+  if (d.mimo) linhas.push(`🎁 E o mimo: *${d.mimoItem || `um mimo para o ${CHA.bebe}`}*. ${d.mimo}`);
   if (!LINK) {
     linhas.push("", `📅 ${d.dataExtenso}`);
     if (CHA.horario) linhas.push(`⏰ ${CHA.horario}`);
@@ -281,7 +281,7 @@ const PLANILHA = (() => {
   $("#mimo-convite").textContent = CHA.mimo.convite;
   $("#mimo-presente").innerHTML = DESENHOS.paraSvg(DESENHOS.presente);
   $("#privacidade").textContent = PLANILHA.ligada
-    ? `🔒 Seu nome e seu WhatsApp vão só pros pais do ${CHA.bebe}.`
+    ? `🔒 Seu nome e seu WhatsApp vão só para os pais do ${CHA.bebe}.`
     : "🔒 Seu nome e seu telefone não saem do seu aparelho.";
   CARTOES.carregarFontes(); // as letras dos cartões já vão baixando
 
@@ -735,7 +735,7 @@ const PLANILHA = (() => {
     $("#baixar-lembrete").download = arquivos[1].name;
     $("#resultado-titulo").textContent = `Prontinho, ${d.nome}!`;
     let leva;
-    if (d.pix) leva = `Você escolheu mandar um pix pro ${CHA.bebe} 💙`;
+    if (d.pix) leva = `Você escolheu mandar um pix para o ${CHA.bebe} 💙`;
     else if (!d.fralda) leva = LINK ? "As fraldas da lista já estão garantidas: não precisa mandar nada 💙" : "As fraldas da lista já estão garantidas: você vai levar só o seu abraço 💙";
     else {
       const fralda = `fralda ${d.fralda.tamanho} (${d.fralda.nome})${d.mimo ? ` + ${d.mimoItem || "um mimo"} 🎁` : ""}`;
@@ -743,7 +743,7 @@ const PLANILHA = (() => {
     }
     $("#resultado-fralda").textContent = (repetido ? "Você já tinha feito seus cartões 💙 " : "") + leva;
     const quando = LINK ? LINK.para : `${d.dataExtenso.split(",")[0]}, ${CHA.data.split("-").reverse().slice(0, 2).join("/")}`;
-    $("#lembrete-resumo").textContent = `${d.fralda ? `Fralda ${d.fralda.tamanho}` : d.pix ? `Pix pro ${CHA.bebe}` : "Seu abraço"}${d.mimo ? " + mimo" : ""} · ${quando}`;
+    $("#lembrete-resumo").textContent = `${d.fralda ? `Fralda ${d.fralda.tamanho}` : d.pix ? `Pix para o ${CHA.bebe}` : "Seu abraço"}${d.mimo ? " + mimo" : ""} · ${quando}`;
     avisoResultado.textContent = "";
     $("#pix-resultado").hidden = !d.pix;
     // o ursinho do pix de baixo começa escondido (aparece no Copiar de novo, se a pessoa tocar)

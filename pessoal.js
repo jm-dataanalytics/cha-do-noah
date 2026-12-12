@@ -25,7 +25,7 @@
   const site = new URL(".", location.href).href;
   const LINKS_DO_CHA = [
     { titulo: "💌 O convite do chá", texto: "Com o endereço e o mapa. É o link de quem vai ao chá.", url: site },
-    { titulo: "💙 O cartão de lembrança do papai", texto: "Pra quem vai entregar a fraldinha pro papai. Não mostra o endereço nem a data.", url: `${site}papai.html` },
+    { titulo: "💙 O cartão de lembrança do papai", texto: "Pra quem vai entregar a fraldinha para o papai. Não mostra o endereço nem a data.", url: `${site}papai.html` },
     { titulo: "💗 O cartão de lembrança da mamãe", texto: "Pra quem vai entregar a fraldinha pra mamãe. Não mostra o endereço nem a data.", url: `${site}mamae.html` },
   ];
   async function copiar(texto) {
@@ -218,9 +218,9 @@
   });
 
   $("#limpar").addEventListener("click", async () => {
-    if (!confirm("Limpar o pessoal? Quem preencheu vai pro Arquivo da planilha e a contagem começa do zero.")) return;
+    if (!confirm("Limpar o pessoal? Quem preencheu vai para o Arquivo da planilha e a contagem começa do zero.")) return;
     const r = await pedir({ acao: "limpar", pin });
-    $("#aviso-limpar").textContent = r && r.ok ? `Pronto! ${r.limpos} ${r.limpos === 1 ? "pessoa foi" : "pessoas foram"} pro Arquivo. Pode mandar o link 💙` : "Não consegui limpar. Tente de novo.";
+    $("#aviso-limpar").textContent = r && r.ok ? `Pronto! ${r.limpos} ${r.limpos === 1 ? "pessoa foi" : "pessoas foram"} para o Arquivo. Pode mandar o link 💙` : "Não consegui limpar. Tente de novo.";
     entrar(pin);
   });
 

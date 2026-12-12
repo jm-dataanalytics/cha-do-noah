@@ -12,7 +12,7 @@ O Noah, ainda na barriguinha da mamãe, conversa com quem abre o link:
    - **o recado do Noah**, só dela ("Oi, titia Ana!"), que é o principal;
    - **o lembrete**, mais discreto: a fralda, o mimo e a data.
 
-O botão **"Mandar os cartões pro WhatsApp"** manda as 2 fotos (no celular, pelo compartilhar).
+O botão **"Mandar os cartões para o WhatsApp"** manda as 2 fotos (no celular, pelo compartilhar).
 
 ## A planilha (a memória do site)
 
@@ -39,7 +39,7 @@ Tudo fica em **`config.js`**: data, horário, endereço, fraldas, as falas do No
 | `nomes.js` | adivinha titia ou titio pelo nome |
 | `cartoes.js` | desenha os 2 cartões PNG (1080 x 1350) e a imagem do link |
 | `desenhos.js` | o Noah, os bichinhos, a fralda, o presente e os ícones, desenhados em código |
-| `pessoal.html`, `pessoal.js` | a página do pessoal (só pros pais) |
+| `pessoal.html`, `pessoal.js` | a página do pessoal (só para os pais) |
 | `lista-excel.js` | a lista do pessoal em Excel (.xlsx), feita no navegador |
 | `aulinhas/` | as 3 aulinhas em PDF (presente de quem manda o pix) |
 | `img/`, `manifest.webmanifest` | a imagem do link no WhatsApp e os ícones |

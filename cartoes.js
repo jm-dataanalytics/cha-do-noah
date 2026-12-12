@@ -161,6 +161,17 @@ const CARTOES = (() => {
       }
     }
     if (atual) linhas.push(atual);
+    // sem palavra sozinha na última linha (o "ouvir." da cartinha 14): a última palavra da linha de cima desce
+    // junto, se couber. O número de linhas não muda, então nada mais no cartão sai do lugar.
+    const n = linhas.length;
+    if (n >= 2 && !/\s/.test(linhas[n - 1])) {
+      const cima = linhas[n - 2].split(" ");
+      const desce = `${cima[cima.length - 1]} ${linhas[n - 1]}`;
+      if (cima.length >= 3 && ctx.measureText(desce).width <= largura) {
+        linhas[n - 2] = cima.slice(0, -1).join(" ");
+        linhas[n - 1] = desce;
+      }
+    }
     return linhas;
   }
 
@@ -372,7 +383,7 @@ const CARTOES = (() => {
       estrela(ctx, LARGURA / 2 + alto * 0.7, yCoracao - alto * 0.36, 8, COR.amarelo, 4, 0.35);
       // (o "ç" de abraço e o "p" de pix descem: esta linha fica um pouco mais longe da de baixo que o "Tamanho M")
       if (d.pix) {
-        linha(ctx, `Um pix pro ${CHA.bebe}`, LARGURA / 2, fimPainel - 188, 800, (t) => fredoka(700, t), 72, 44, COR.azulEscuro);
+        linha(ctx, `Um pix para o ${CHA.bebe}`, LARGURA / 2, fimPainel - 188, 800, (t) => fredoka(700, t), 72, 44, COR.azulEscuro);
         linha(ctx, `Chave: ${CHA.pix.chave}`, LARGURA / 2, fimPainel - 116, 800, (t) => nunito(800, t), 42, 28, "#1D7A70");
         linha(ctx, `${CHA.pix.banco} · ${CHA.pix.valor}`, LARGURA / 2, fimPainel - 56, 800, (t) => nunito(600, t), 38, 26, COR.texto);
       } else {
@@ -390,7 +401,7 @@ const CARTOES = (() => {
       ctx.textBaseline = "middle";
       let yTexto = y + (alturaMimo - (44 + linhasMimo.length * 38)) / 2 + 20;
       ctx.fillStyle = COR.rosaForte;
-      const tituloMimo = d.mimoItem ? `+ ${d.mimoItem}` : `+ um mimo pro ${CHA.bebe}`;
+      const tituloMimo = d.mimoItem ? `+ ${d.mimoItem}` : `+ um mimo para o ${CHA.bebe}`;
       let tamMimo = 34;
       ctx.font = nunito(800, tamMimo);
       while (tamMimo > 24 && ctx.measureText(tituloMimo).width > 660) ctx.font = nunito(800, (tamMimo -= 2));
