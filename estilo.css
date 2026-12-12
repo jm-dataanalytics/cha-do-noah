@@ -80,7 +80,8 @@ body {
 
 .brilho-1 { top: 40px; left: 22%; }
 .brilho-2 { top: 120px; right: 16%; width: 14px; fill: #fff; animation-delay: -1s; }
-.brilho-3 { top: 290px; right: 9%; width: 12px; animation-delay: -2s; }
+/* (em 262px: mais embaixo, no celular, ficava grudado no fim do endereço) */
+.brilho-3 { top: 262px; right: 9%; width: 12px; animation-delay: -2s; }
 
 @keyframes flutuar {
   from { transform: translateX(0); }
@@ -126,10 +127,79 @@ h1 {
   color: var(--azul-escuro);
 }
 
+/* nos links do papai e da mamãe: "UM RECADINHO DO" pequenininho em cima do "Noah" */
+.titulo-chamada {
+  display: block;
+  margin-bottom: 4px;
+  font-family: "Nunito", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--azul);
+}
+
 .data {
   margin: 0;
   font-weight: 800;
   color: var(--suave);
+  text-wrap: balance;
+}
+
+/* o endereço do chá (só no convite), embaixo da data: estreitinho pra não encostar no ursinho que pousa
+   do lado do formulário no computador */
+.onde {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 300px;
+  margin: 10px auto 0;
+}
+
+.onde-texto {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: var(--texto);
+  text-wrap: balance;
+}
+
+.onde-lugar {
+  display: block;
+  font-weight: 800;
+  color: var(--azul-escuro);
+}
+
+.onde-endereco { display: block; }
+
+.onde-mapa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--azul-forte);
+  text-decoration: none;
+  background: #fff;
+  border: 2px solid var(--azul);
+  border-radius: 999px;
+  box-shadow: 0 6px 14px rgba(36, 57, 92, 0.08);
+}
+
+.onde-mapa::after {
+  content: "↗";
+  margin-left: 6px;
+  font-size: 0.9em;
+}
+
+.onde-mapa:hover { background: var(--azul-marcado); }
+
+.onde-mapa:focus-visible {
+  outline: 3px solid var(--azul-escuro);
+  outline-offset: 2px;
 }
 
 /* ---------- formulário, com os bichinhos espiando por cima ---------- */
@@ -404,12 +474,6 @@ input[type="tel"]:focus {
 
 .tamanho input:checked + .chip .tamanho-letra { color: var(--azul-forte); }
 
-.faltam {
-  font-size: 0.72rem;
-  font-weight: 800;
-  color: var(--azul-forte);
-}
-
 /* tamanho que já completou na proporção: fica apagadinho e não dá pra escolher */
 .tamanho.completo { cursor: not-allowed; }
 
@@ -597,6 +661,191 @@ input[type="tel"]:focus {
 }
 
 .pix-passos li + li { margin-top: 2px; }
+
+/* o ursinho do pix (jm, 12/12): ao tocar em Copiar, ele aparece sorrindo, a moedinha pula do montinho e gira,
+   ele abraça a moedinha (com um apertinho), aparece o balãozinho e os coraçõezinhos.
+   O estado normal (sem a classe .tocando) já é o FINAL: o ursinho com a moedinha no colo, o balão e os
+   corações. Assim, quem pediu menos movimento no celular vê direto o final, sem animação nenhuma. */
+.pix-abraco {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.pix-abraco-fala {
+  position: relative;
+  max-width: 340px;
+  margin: 0;
+  padding: 12px 16px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--azul-escuro);
+  background: #fff;
+  border: 2px solid var(--pix-borda);
+  border-radius: 18px;
+  box-shadow: 0 8px 18px rgba(36, 57, 92, 0.08);
+}
+
+/* a pontinha do balão, apontando pro ursinho (embaixo, no celular) */
+.pix-abraco-fala::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-right: 2px solid var(--pix-borda);
+  border-bottom: 2px solid var(--pix-borda);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.pix-abraco-palco {
+  position: relative;
+  width: 136px;
+  aspect-ratio: 374 / 480;
+}
+
+.pix-abraco-chega,
+.pix-abraco-aperta {
+  position: absolute;
+  inset: 0;
+}
+
+.pix-abraco-aperta { transform-origin: 50% 100%; }
+
+.pix-abraco-aperta picture,
+.pix-abraco-aperta img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* o ursinho esperando (sem a moedinha) só aparece durante a animação */
+.pix-urso-espera { visibility: hidden; }
+
+/* a moedinha que voa: termina exatamente onde fica a moedinha no colo do ursinho (aí as imagens trocam) */
+.pix-moeda {
+  position: absolute;
+  left: 25.48%;
+  top: 47.97%;
+  width: 37.12%;
+  aspect-ratio: 1;
+  opacity: 0;
+}
+
+.pix-moeda svg,
+.pix-brilho svg,
+.pix-coracao svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pix-brilho {
+  position: absolute;
+  width: 13%;
+  opacity: 0;
+  fill: #f5c451;
+}
+
+.pix-brilho-1 { left: 16%; top: 42%; }
+.pix-brilho-2 { left: 62%; top: 38%; width: 10%; }
+.pix-brilho-3 { left: 58%; top: 74%; width: 9%; }
+
+.pix-coracao {
+  position: absolute;
+  width: 12%;
+  fill: #f29aae;
+}
+
+.pix-coracao-1 { left: -6%; top: 22%; }
+.pix-coracao-2 { left: 86%; top: 12%; width: 14%; }
+.pix-coracao-3 { left: -10%; top: 54%; width: 9%; fill: #f7b6c5; }
+.pix-coracao-4 { left: 94%; top: 44%; width: 10%; fill: #f7b6c5; }
+.pix-coracao-5 { left: 70%; top: -6%; width: 9%; }
+
+.pix-coracao svg { animation: pix-coracao-flutua 2.6s ease-in-out infinite; }
+.pix-coracao-2 svg { animation-delay: -0.7s; }
+.pix-coracao-3 svg { animation-delay: -1.3s; }
+.pix-coracao-4 svg { animation-delay: -1.9s; }
+.pix-coracao-5 svg { animation-delay: -0.4s; }
+
+/* a animação: 0 s o ursinho aparece; 0,35 s a moedinha pula e gira; 1,55 s ela chega no colo, as imagens
+   trocam e ele dá o apertinho; 1,75 s o balão; a partir de 2 s os coraçõezinhos */
+.tocando .pix-abraco-chega { animation: pix-chega 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards; }
+.tocando .pix-urso-espera { animation: pix-visivel 1.55s backwards; }
+.tocando .pix-urso { animation: pix-escondido 1.55s backwards; }
+.tocando .pix-moeda { animation: pix-moeda-voa 1.2s cubic-bezier(0.3, 0, 0.5, 1) 0.35s backwards; }
+.tocando .pix-moeda svg { animation: pix-moeda-gira 0.4s linear 0.35s 3; }
+.tocando .pix-abraco-aperta { animation: pix-aperta 0.6s ease-out 1.55s; }
+.tocando .pix-brilho { animation: pix-brilha 0.7s ease-out 1.5s backwards; }
+.tocando .pix-brilho-2 { animation-delay: 1.6s; }
+.tocando .pix-brilho-3 { animation-delay: 1.68s; }
+.tocando .pix-abraco-fala { animation: pix-fala 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) 1.75s backwards; }
+.tocando .pix-coracao { animation: pix-coracao-aparece 0.55s ease-out 2s backwards; }
+.tocando .pix-coracao-2 { animation-delay: 2.15s; }
+.tocando .pix-coracao-3 { animation-delay: 2.3s; }
+.tocando .pix-coracao-4 { animation-delay: 2.45s; }
+.tocando .pix-coracao-5 { animation-delay: 2.6s; }
+
+@keyframes pix-chega {
+  from { opacity: 0; transform: translateY(18px) scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pix-visivel {
+  from, to { visibility: visible; }
+}
+
+@keyframes pix-escondido {
+  from, to { visibility: hidden; }
+}
+
+/* sai do montinho de moedas (embaixo, à direita), sobe por cima do ursinho e desce no colo dele */
+@keyframes pix-moeda-voa {
+  0% { opacity: 0; transform: translate(121%, 76%) scale(0.5); }
+  10% { opacity: 1; transform: translate(112%, 30%) scale(0.6); }
+  48% { opacity: 1; transform: translate(62%, -140%) scale(0.85); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+
+@keyframes pix-moeda-gira {
+  from { transform: rotateY(0); }
+  to { transform: rotateY(360deg); }
+}
+
+@keyframes pix-aperta {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(1.07, 0.93); }
+  65% { transform: scale(0.97, 1.03); }
+  100% { transform: scale(1, 1); }
+}
+
+@keyframes pix-brilha {
+  0% { opacity: 0; transform: scale(0.2) rotate(0); }
+  40% { opacity: 1; transform: scale(1.15) rotate(20deg); }
+  100% { opacity: 0; transform: scale(0.6) rotate(45deg); }
+}
+
+@keyframes pix-fala {
+  from { opacity: 0; transform: translateY(10px) scale(0.85); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pix-coracao-aparece {
+  from { opacity: 0; transform: translateY(14px) scale(0.3); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pix-coracao-flutua {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-6px) rotate(6deg); }
+}
 
 /* mimo (opcional) */
 .mimo { margin-top: 14px; }
@@ -1444,6 +1693,24 @@ input[type="tel"]:focus {
   }
   .painel { padding: 28px 28px 24px; }
   .ursinho-pousando { width: 170px; }
+  .onde { max-width: 320px; }
+  .pix-abraco {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+  }
+  .pix-abraco-palco { grid-column: 1; grid-row: 1; width: 112px; }
+  .pix-abraco-fala { grid-column: 2; grid-row: 1; justify-self: start; text-align: left; }
+  /* a pontinha do balão vai pro lado esquerdo, apontando pro ursinho */
+  .pix-abraco-fala::after {
+    left: -9px;
+    top: 50%;
+    bottom: auto;
+    border-right: 0;
+    border-bottom: 2px solid var(--pix-borda);
+    border-left: 2px solid var(--pix-borda);
+    transform: translateY(-50%) rotate(45deg);
+  }
   .rodape { padding: 0 150px; }
   .rodape-baloes { left: 28px; width: 104px; }
   .rodape-ursinho { right: 24px; width: 122px; }

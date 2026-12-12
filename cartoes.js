@@ -16,6 +16,8 @@ const CARTOES = (() => {
   const fredoka = (peso, t) => `${peso} ${t}px Fredoka, Nunito, sans-serif`;
   const nunito = (peso, t) => `${peso} ${t}px Nunito, sans-serif`;
   const BRANCO_NUVEM = "rgba(255,255,255,0.95)";
+  // nos links do papai e da mamãe (cartão de lembrança) não tem data nem endereço do chá
+  const LINK = CHA.links && CHA.links[CHA.link];
 
   // as aquarelas do ursinho com balões (jm, 05/12: "adequa elas para o fundo do cartão"): no recado, o ursinho
   // desce de balão e pousa no cartão; no lembrete, os balões e o ursinho sentado ficam embaixo, nas nuvens.
@@ -228,7 +230,7 @@ const CARTOES = (() => {
     ctx.fillStyle = COR.azul;
     ctx.font = nunito(800, 30);
     ctx.textBaseline = "middle";
-    espacado(ctx, CHA.titulo.toUpperCase(), LARGURA / 2, 76, 7);
+    espacado(ctx, ((LINK && LINK.tituloCartao) || CHA.titulo).toUpperCase(), LARGURA / 2, 76, 7);
     DESENHOS.desenhar(ctx, DESENHOS.bebe, LARGURA / 2 - 160, 102, 320);
 
     const topo = 456;
@@ -266,7 +268,14 @@ const CARTOES = (() => {
     ctx.font = fredoka(700, tamNome);
     coracao(ctx, LARGURA / 2 - 24 + ctx.measureText(CHA.bebe).width / 2 + 36, topo + 984, 46, COR.rosa);
 
-    linha(ctx, d.dataExtenso, LARGURA / 2, 1556, 940, (t) => nunito(700, t), 32, 24, COR.suave);
+    if (LINK) {
+      // o cartão de lembrança não tem a data do chá: no lugar, umas estrelinhas no céu
+      estrela(ctx, LARGURA / 2, 1556, 13, COR.amarelo);
+      estrela(ctx, LARGURA / 2 - 64, 1560, 8, COR.azulClaro, 4, 0.35);
+      estrela(ctx, LARGURA / 2 + 64, 1560, 8, COR.azulClaro, 4, 0.35);
+    } else {
+      linha(ctx, d.dataExtenso, LARGURA / 2, 1556, 940, (t) => nunito(700, t), 32, 24, COR.suave);
+    }
     return tela;
   }
 
@@ -295,31 +304,47 @@ const CARTOES = (() => {
       x: 90, y: 100, largura: 900, altura: 124,
       fonte: (t) => fredoka(600, t), maior: 62, menor: 40, entrelinha: 1.1, cor: COR.texto,
     });
-    linha(ctx, d.pix ? "O seu jeitinho de me ajudar:" : "No dia do chá, você vai levar:", LARGURA / 2, 260, 900, (t) => nunito(600, t), 40, 28, COR.texto);
+    const chamada = d.pix ? "O seu jeitinho de me ajudar:" : LINK ? LINK.levar : "No dia do chá, você vai levar:";
+    linha(ctx, chamada, LARGURA / 2, 260, 900, (t) => nunito(600, t), 40, 28, COR.texto);
 
     // ---- medidas do que vai embaixo do painel da fralda: o mimo (se tiver) e o quando/onde ----
     const xTexto = 192;
     const larguraTexto = 760;
-    const itens = [{ icone: "calendario", forte: CHA.titulo, texto: d.dataExtenso }];
-    if (CHA.horario) itens.push({ icone: "relogio", texto: CHA.horario });
-    if (CHA.local) itens.push({ icone: "local", texto: CHA.local });
+    const itens = [];
+    if (!LINK) {
+      // o horário vai junto com a data ("Sábado, 16 de janeiro de 2027 · 15h"): o endereço já ocupa 3 linhas
+      itens.push({ icone: "calendario", forte: CHA.titulo, texto: [CHA.horario ? `${d.dataExtenso} · ${CHA.horario}` : d.dataExtenso] });
+      // o endereço: a 1ª parte em negrito (o condomínio) e o resto embaixo ("Bairro... · CEP...")
+      const [lugar, rua, ...resto] = [].concat(CHA.local || []).filter(Boolean);
+      if (rua) itens.push({ icone: "local", forte: lugar, texto: [rua, resto.join(" · ")].filter(Boolean) });
+      else if (lugar) itens.push({ icone: "local", texto: [lugar] });
+    } else if (!d.pix) {
+      // papai e mamãe: a fralda (ou o abraço) é pra entregar pra eles, sem data marcada
+      itens.push({ icone: "coracao", texto: [LINK.entregar] });
+    } else if (LINK.pixInfo) {
+      itens.push({ icone: "coracao", texto: [LINK.pixInfo] });
+    }
     ctx.font = nunito(700, 32);
     for (const item of itens) {
-      item.linhas = quebrar(ctx, item.texto, larguraTexto).slice(0, 2);
+      item.linhas = item.texto.flatMap((t) => quebrar(ctx, t, larguraTexto)).slice(0, 3);
       item.altura = (item.forte ? 44 : 0) + item.linhas.length * 42;
     }
     ctx.font = nunito(600, 29);
-    const obs = CHA.observacao ? quebrar(ctx, CHA.observacao, 800).slice(0, 2) : [];
-    const alturaInfo = 48 + itens.reduce((s, i) => s + i.altura, 0) + (itens.length - 1) * 14 + (obs.length ? 14 + obs.length * 38 : 0);
+    const obs = !LINK && CHA.observacao ? quebrar(ctx, CHA.observacao, 800).slice(0, 2) : [];
+    const alturaInfo = itens.length
+      ? 48 + itens.reduce((s, i) => s + i.altura, 0) + (itens.length - 1) * 14 + (obs.length ? 14 + obs.length * 38 : 0)
+      : 0;
     ctx.font = nunito(600, 30);
     const linhasMimo = d.mimo ? quebrar(ctx, d.mimo, 640).slice(0, 3) : [];
     const alturaMimo = d.mimo ? Math.max(170, 30 + 44 + linhasMimo.length * 38 + 30) : 0;
-    const embaixo = alturaInfo + (d.mimo ? alturaMimo + 18 : 0);
+    const embaixo = alturaInfo + (d.mimo ? alturaMimo + (alturaInfo ? 18 : 0) : 0);
 
     // o painel da fralda encolhe um pouco quando tem mais coisa; embaixo fica o lugar dos bichinhos
     const topoPainel = 296;
     const limite = 1130;
-    const alturaPainel = Math.max(380, Math.min(540, limite - topoPainel - 26 - embaixo));
+    // (com muita coisa embaixo, o painel da fralda pode encolher mais um pouco, até 330, pra nada encostar nas nuvens)
+    const minimo = Math.max(330, Math.min(380, 1250 - topoPainel - 26 - embaixo));
+    const alturaPainel = Math.max(minimo, Math.min(540, limite - topoPainel - 26 - embaixo));
     const sobra = limite - (topoPainel + alturaPainel + 26 + embaixo);
     painel(ctx, 100, topoPainel, 880, alturaPainel, 60);
     const fimPainel = topoPainel + alturaPainel;
@@ -349,9 +374,9 @@ const CARTOES = (() => {
         linha(ctx, `Chave: ${CHA.pix.chave}`, LARGURA / 2, fimPainel - 116, 800, (t) => nunito(800, t), 42, 28, "#1D7A70");
         linha(ctx, `${CHA.pix.banco} · ${CHA.pix.valor}`, LARGURA / 2, fimPainel - 56, 800, (t) => nunito(600, t), 38, 26, COR.texto);
       } else {
-        linha(ctx, "O seu abraço", LARGURA / 2, fimPainel - 188, 800, (t) => fredoka(700, t), 72, 44, COR.azulEscuro);
+        linha(ctx, LINK ? "Um abraço apertado" : "O seu abraço", LARGURA / 2, fimPainel - 188, 800, (t) => fredoka(700, t), 72, 44, COR.azulEscuro);
         linha(ctx, "As fraldas já estão garantidas", LARGURA / 2, fimPainel - 116, 800, (t) => nunito(800, t), 42, 28, COR.azul);
-        linha(ctx, "Não precisa trazer fralda, tá?", LARGURA / 2, fimPainel - 56, 800, (t) => nunito(600, t), 38, 26, COR.texto);
+        linha(ctx, LINK ? "Não precisa mandar fralda, tá?" : "Não precisa trazer fralda, tá?", LARGURA / 2, fimPainel - 56, 800, (t) => nunito(600, t), 38, 26, COR.texto);
       }
     }
 
@@ -363,8 +388,11 @@ const CARTOES = (() => {
       ctx.textBaseline = "middle";
       let yTexto = y + (alturaMimo - (44 + linhasMimo.length * 38)) / 2 + 20;
       ctx.fillStyle = COR.rosaForte;
-      ctx.font = nunito(800, 34);
-      ctx.fillText("+ um mimo pro Noah", 290, yTexto);
+      const tituloMimo = d.mimoItem ? `+ ${d.mimoItem}` : `+ um mimo pro ${CHA.bebe}`;
+      let tamMimo = 34;
+      ctx.font = nunito(800, tamMimo);
+      while (tamMimo > 24 && ctx.measureText(tituloMimo).width > 660) ctx.font = nunito(800, (tamMimo -= 2));
+      ctx.fillText(tituloMimo, 290, yTexto);
       yTexto += 44;
       ctx.fillStyle = COR.texto;
       ctx.font = nunito(600, 30);
@@ -375,17 +403,20 @@ const CARTOES = (() => {
       y += alturaMimo + 18;
     }
 
-    // quando e onde (o que estiver vazio no config.js não aparece)
-    painel(ctx, 100, y, 880, alturaInfo, 40, "rgba(255,255,255,0.82)");
+    // quando e onde (o que estiver vazio no config.js não aparece); nos links, pra quem entregar
+    if (alturaInfo) painel(ctx, 100, y, 880, alturaInfo, 40, "rgba(255,255,255,0.82)");
     let yItem = y + 24;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     for (const item of itens) {
-      DESENHOS.desenhar(ctx, DESENHOS.icones[item.icone], 132, yItem + 1, 42);
+      if (item.icone === "coracao") coracao(ctx, 153, yItem + 22, 40, COR.rosa);
+      else DESENHOS.desenhar(ctx, DESENHOS.icones[item.icone], 132, yItem + 1, 42);
       let yLinha = yItem + 21;
       if (item.forte) {
         ctx.fillStyle = COR.azulEscuro;
-        ctx.font = nunito(800, 34);
+        let tamForte = 34;
+        ctx.font = nunito(800, tamForte);
+        while (tamForte > 26 && ctx.measureText(item.forte).width > larguraTexto) ctx.font = nunito(800, (tamForte -= 2));
         ctx.fillText(item.forte, xTexto, yLinha);
         yLinha += 44;
       }
@@ -431,13 +462,16 @@ const CARTOES = (() => {
       DESENHOS.espiar(ctx, DESENHOS.elefante, "patas", 958, 1266, 170);
     }
 
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = COR.azul;
-    ctx.font = nunito(800, 30);
-    const fim = "Guarde este lembrete";
-    ctx.fillText(fim, LARGURA / 2 - 20, 1288);
-    coracao(ctx, LARGURA / 2 - 20 + ctx.measureText(fim).width / 2 + 28, 1290, 34, COR.rosa);
+    // (com tudo preenchido no config.js, o horário, o aviso e o mimo, o conteúdo pode descer até aqui: aí não cabe)
+    if (fimConteudo <= 1262) {
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = COR.azul;
+      ctx.font = nunito(800, 30);
+      const fim = "Guarde este lembrete";
+      ctx.fillText(fim, LARGURA / 2 - 20, 1288);
+      coracao(ctx, LARGURA / 2 - 20 + ctx.measureText(fim).width / 2 + 28, 1290, 34, COR.rosa);
+    }
     return tela;
   }
 
@@ -456,9 +490,9 @@ const CARTOES = (() => {
     DESENHOS.desenhar(ctx, DESENHOS.bebe, 60, 96, 400);
 
     const xTexto = 815;
-    linha(ctx, "VEM AÍ O", xTexto, 150, 640, (t) => nunito(800, t), 30, 20, COR.azul);
-    linha(ctx, CHA.titulo, xTexto, 236, 660, (t) => fredoka(700, t), 104, 60, COR.azulEscuro);
-    linha(ctx, d.dataExtenso, xTexto, 316, 660, (t) => nunito(700, t), 34, 22, COR.texto);
+    linha(ctx, LINK ? "UM RECADINHO DO" : "VEM AÍ O", xTexto, 150, 640, (t) => nunito(800, t), 30, 20, COR.azul);
+    linha(ctx, LINK ? CHA.bebe : CHA.titulo, xTexto, 236, 660, (t) => fredoka(700, t), 104, 60, COR.azulEscuro);
+    linha(ctx, LINK ? semEmoji(LINK.subtitulo) : d.dataExtenso, xTexto, 316, 660, (t) => nunito(700, t), 34, 22, COR.texto);
     ctx.save();
     ctx.shadowColor = "rgba(79, 134, 198, 0.35)";
     ctx.shadowBlur = 24;

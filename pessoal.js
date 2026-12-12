@@ -1,5 +1,5 @@
-// Página do jm: quem já preencheu (e a lista em Excel), a contagem das fraldas, o link do sorteio,
-// as 100 mensagens e o botão de limpar.
+// Página do jm: os 3 links (convite, papai e mamãe), quem já preencheu (e a lista em Excel), a contagem das
+// fraldas, o link do sorteio, as 100 mensagens e o botão de limpar.
 (() => {
   const $ = (seletor) => document.querySelector(seletor);
   const url = CHA.planilha;
@@ -20,6 +20,54 @@
     if (texto) el.textContent = texto;
     return el;
   };
+
+  // os 3 links (jm, 12/12), cada um com o Copiar e o "Mandar no WhatsApp" (abre o WhatsApp pra escolher a pessoa)
+  const site = new URL(".", location.href).href;
+  const LINKS_DO_CHA = [
+    { titulo: "💌 O convite do chá", texto: "Com o endereço e o mapa. É o link de quem vai ao chá.", url: site },
+    { titulo: "💙 O cartão de lembrança do papai", texto: "Pra quem vai entregar a fraldinha pro papai. Não mostra o endereço nem a data.", url: `${site}papai.html` },
+    { titulo: "💗 O cartão de lembrança da mamãe", texto: "Pra quem vai entregar a fraldinha pra mamãe. Não mostra o endereço nem a data.", url: `${site}mamae.html` },
+  ];
+  async function copiar(texto) {
+    try {
+      await navigator.clipboard.writeText(texto);
+      return true;
+    } catch (e) {
+      const campo = criar("textarea");
+      campo.value = texto;
+      campo.setAttribute("readonly", "");
+      campo.style.cssText = "position:fixed;top:0;left:0;opacity:0;";
+      document.body.append(campo);
+      campo.select();
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (e2) {
+        ok = false;
+      }
+      campo.remove();
+      return ok;
+    }
+  }
+  for (const l of LINKS_DO_CHA) {
+    const item = criar("li", "link-do-cha");
+    item.append(criar("strong", "", l.titulo), criar("span", "link-texto", l.texto), criar("code", "link-url", l.url));
+    const botoes = criar("div", "link-botoes");
+    const botaoCopiar = criar("button", "botao-copiar", "📋 Copiar");
+    botaoCopiar.type = "button";
+    botaoCopiar.addEventListener("click", async () => {
+      const ok = await copiar(l.url);
+      botaoCopiar.textContent = ok ? "✓ Copiado" : "Não deu: segure no link e copie";
+      setTimeout(() => (botaoCopiar.textContent = "📋 Copiar"), 2500);
+    });
+    const whats = criar("a", "botao-whats-link", "💚 Mandar no WhatsApp");
+    whats.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(l.url)}`;
+    whats.target = "_blank";
+    whats.rel = "noopener";
+    botoes.append(botaoCopiar, whats);
+    item.append(botoes);
+    $("#links-do-cha").append(item);
+  }
 
   // as 100 mensagens (sempre aparecem; com a planilha, mostra quem ganhou cada uma)
   function mostrarMensagens(quemGanhou) {
@@ -70,6 +118,26 @@
     const extras = [pix ? `${pix} ${pix === 1 ? "vai mandar pix" : "vão mandar pix"}` : "", semFralda ? `${semFralda} sem fralda` : ""].filter(Boolean);
     $("#total").textContent = `${r.pessoal.length} ${r.pessoal.length === 1 ? "pessoa preencheu" : "pessoas preencheram"} (das ${soma} fraldas da lista)` +
       (extras.length ? `, ${extras.join(", ")}.` : ".");
+    // por qual link vieram e quantos mimos de cada (só aqui: no site não aparece contador nenhum)
+    const linkDe = (p) => p.link || "convite";
+    const porLink = [["convite", "pelo convite"], ["papai", "pelo papai"], ["mamãe", "pela mamãe"]]
+      .map(([l, texto]) => [r.pessoal.filter((p) => linkDe(p) === l).length, texto])
+      .filter(([q]) => q)
+      .map(([q, texto]) => `${q} ${texto}`);
+    // cada pedaço inteiro numa linha ("1 pela mamãe" não quebra no meio)
+    const emPedacos = (el, inicio, pedacos) => {
+      el.replaceChildren();
+      if (!pedacos.length) return;
+      el.append(inicio);
+      pedacos.forEach((t, i) => el.append(...(i ? [" · "] : []), criar("span", "", t)));
+    };
+    emPedacos($("#por-link"), "Vieram: ", porLink);
+    const mimos = {};
+    r.pessoal.filter((p) => p.mimo).forEach((p) => {
+      const item = (p.mimoItem || "mimo").replace(/^1\s+/, "");
+      mimos[item] = (mimos[item] || 0) + 1;
+    });
+    emPedacos($("#mimos"), "🎁 Mimos: ", Object.entries(mimos).map(([item, q]) => `${q} × ${item}`));
     $("#nota-completa").hidden = !s.cheia;
 
     const lista = $("#lista");
@@ -85,8 +153,9 @@
       const detalhes = [
         p.fralda ? `Fralda ${p.fralda}${p.quemEscolheu === "a mamãe" ? " (a mamãe escolheu)" : ""}`
           : p.quemEscolheu === "pix" ? "Pix 💙 (no lugar da fralda)" : "Sem fralda (a lista já estava completa)",
-        p.mimo ? "+ mimo 🎁" : "",
-        `mensagem nº ${p.mensagem}`,
+        p.mimo ? `+ ${p.mimoItem || "mimo"} 🎁` : "",
+        linkDe(p) === "papai" ? "pelo link do papai" : linkDe(p) === "mamãe" ? "pelo link da mamãe" : "pelo convite",
+        p.mensagem ? `mensagem nº ${p.mensagem}` : "",
         p.whatsapp,
         isNaN(quando) ? "" : quando.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
       ].filter(Boolean);
@@ -95,7 +164,7 @@
       detalhes.forEach((d, j) => linhaDetalhes.append(...(j ? [document.createTextNode(" · ")] : []), criar("span", "", d)));
       item.append(linhaDetalhes);
       lista.append(item);
-      (quemGanhou[p.mensagem] = quemGanhou[p.mensagem] || []).push(p.nome);
+      if (p.mensagem) (quemGanhou[p.mensagem] = quemGanhou[p.mensagem] || []).push(p.nome);
     }
     mostrarMensagens(quemGanhou);
     ultima = r;

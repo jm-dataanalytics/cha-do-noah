@@ -96,10 +96,30 @@ function mensagemLocal(telefone, nome) {
   return 1 + (numeroDoTexto(`recado|${telefone}|${semAcento(nome).toLowerCase()}`) % CHA.mensagens.length);
 }
 
-function mimoPara(telefone, nome) {
-  const lista = CHA.mimo.mensagens;
+// o recadinho do mimo no lembrete: um dos recadinhos daquele mimo (pomada, lenço...), ou um geral
+function mimoPara(telefone, nome, item) {
+  const lista = (item && CHA.mimo.recadinhos[item]) || CHA.mimo.mensagens;
   return lista[numeroDoTexto(`mimo|${telefone}|${semAcento(nome).toLowerCase()}`) % lista.length];
 }
+
+// no cartão, os emojis saem (em celular antigo eles viram quadradinho dentro da imagem)
+function semEmoji(texto) {
+  return texto
+    .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}]/gu, "")
+    .replace(/\s+([!?.,…])/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+// os emojis do fim ficam grudados um no outro e na palavra de antes (pra o ❤️ não cair sozinho na última linha)
+function semOrfao(texto) {
+  return texto
+    .replace(/([\p{Extended_Pictographic}\u{FE0F}])(?=\p{Extended_Pictographic})/gu, "$1\u2060")
+    .replace(/\s+(?=[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{2060}]+$)/u, "\u00A0");
+}
+
+// o link do papai ou da mamãe (no convite: undefined)
+const LINK = CHA.links[CHA.link];
 
 function dataPorExtenso() {
   const [ano, mes, dia] = CHA.data.split("-").map(Number);
@@ -111,39 +131,51 @@ function dataPorExtenso() {
 // tudo o que os cartões precisam
 // semFralda: a pessoa preencheu depois que a lista completou (fralda = null: leva só o abraço)
 // pix: a pessoa manda um pix no lugar da fralda (fralda = null)
+// Nos links do papai e da mamãe, o cartão é o "cartão de lembrança" (o texto deles) no lugar da cartinha nº 1 a 100.
 function montarDados({ nome, chamado = "", telefone, tamanho = "*", mimo = false, numero = 0, mamaeEscolheu = false, semFralda = false, pix = false }) {
   const chamadoENome = comoONoahChama(chamado, nome);
   const n = numero || mensagemLocal(telefone, nome);
+  const fralda = semFralda || pix ? null : fraldaDoTamanho(tamanho) || fraldaPara(telefone);
+  // o mimo vai junto com a fralda (o item que combina com ela); quem manda pix ou chega com a lista completa não leva
+  const comMimo = !!mimo && !!fralda;
   return {
     nome: chamadoENome,
     telefone,
-    fralda: semFralda || pix ? null : fraldaDoTamanho(tamanho) || fraldaPara(telefone),
+    fralda,
     pix: pix && !semFralda,
     mamaeEscolheu: !semFralda && !pix && (mamaeEscolheu || tamanho === "*"),
-    numero: n,
-    mimo: mimo ? mimoPara(telefone, nome) : "",
-    ...mensagem(n, chamadoENome),
+    numero: LINK ? 0 : n,
+    mimoItem: comMimo ? fralda.mimo || "" : "",
+    mimo: comMimo ? mimoPara(telefone, nome, fralda.mimo) : "",
+    ...(LINK ? { saudacao: `Oi, ${chamadoENome}!`, corpo: semEmoji(LINK.lembranca) } : mensagem(n, chamadoENome)),
     dataExtenso: dataPorExtenso(),
   };
 }
 
+// o endereço numa linha só ("Condomínio..., Estrada..., Bairro..., CEP: ...")
+// (o endereço pode estar em partes ou numa linha só no config.js)
+const partesDoEndereco = () => [].concat(CHA.local || []).filter(Boolean);
+const enderecoNumaLinha = () => partesDoEndereco().join(", ");
+
 function textoDoWhatsApp(d, link) {
-  const linhas = [
-    `*${CHA.titulo}* 💙`,
-    "",
-    `${d.saudacao} ${d.corpo}`,
-    "",
-    d.fralda
-      ? `Lembrete: no dia do chá, levar *${CHA.levar}*, tamanho *${d.fralda.tamanho}* (${d.fralda.nome}).`
-      : d.pix
-        ? `Lembrete: o pix pro ${CHA.bebe} 💙 Chave (${CHA.pix.tipoChave}): *${CHA.pix.chave}* (${CHA.pix.banco}). ${CHA.pix.valor}.`
-        : "Lembrete: as fraldas da lista já estão garantidas, então é só levar você! 💙",
-  ];
-  if (d.mimo) linhas.push(`🎁 E um mimo pro ${CHA.bebe}: ${d.mimo}`);
-  linhas.push("", `📅 ${d.dataExtenso}`);
-  if (CHA.horario) linhas.push(`⏰ ${CHA.horario}`);
-  if (CHA.local) linhas.push(`📍 ${CHA.local}`);
-  if (CHA.observacao) linhas.push("", CHA.observacao);
+  // no WhatsApp o emoji aparece bem: o cartão de lembrança vai com o texto do jm do jeitinho que ele escreveu
+  const linhas = [`*${CHA.titulo}* 💙`, "", `${d.saudacao} ${LINK ? LINK.lembranca : d.corpo}`, ""];
+  if (d.fralda) {
+    linhas.push(LINK
+      ? `Lembrete: *${CHA.levar}*, tamanho *${d.fralda.tamanho}* (${d.fralda.nome}). ${LINK.entregar}`
+      : `Lembrete: no dia do chá, levar *${CHA.levar}*, tamanho *${d.fralda.tamanho}* (${d.fralda.nome}).`);
+  } else if (d.pix) {
+    linhas.push(`Lembrete: o pix pro ${CHA.bebe} 💙 Chave (${CHA.pix.tipoChave}): *${CHA.pix.chave}* (${CHA.pix.banco}). ${CHA.pix.valor}.`);
+  } else {
+    linhas.push(LINK ? "As fraldas da lista já estão garantidas: não precisa mandar nada! 💙" : "Lembrete: as fraldas da lista já estão garantidas, então é só levar você! 💙");
+  }
+  if (d.mimo) linhas.push(`🎁 E o mimo: *${d.mimoItem || `um mimo pro ${CHA.bebe}`}*. ${d.mimo}`);
+  if (!LINK) {
+    linhas.push("", `📅 ${d.dataExtenso}`);
+    if (CHA.horario) linhas.push(`⏰ ${CHA.horario}`);
+    if (enderecoNumaLinha()) linhas.push(`📍 ${enderecoNumaLinha()}`);
+    if (CHA.observacao) linhas.push("", CHA.observacao);
+  }
   linhas.push("", `Seus cartões: ${link}`);
   return linhas.join("\n");
 }
@@ -215,8 +247,31 @@ const PLANILHA = (() => {
   };
 
   document.title = CHA.titulo;
-  $("#titulo").textContent = CHA.titulo;
-  $("#data").textContent = dataPorExtenso();
+  // nos links do papai e da mamãe: "UM RECADINHO DO" pequenininho em cima e "Noah" grande (igual na prévia do WhatsApp)
+  const chamadaDoTitulo = LINK && CHA.titulo.endsWith(` ${CHA.bebe}`) ? CHA.titulo.slice(0, -CHA.bebe.length - 1) : "";
+  if (chamadaDoTitulo) {
+    $("#titulo").textContent = "";
+    $("#titulo").append(criar("span", "titulo-chamada", chamadaDoTitulo), ` ${CHA.bebe}`);
+  } else {
+    $("#titulo").textContent = CHA.titulo;
+  }
+  $("#data").textContent = LINK ? LINK.subtitulo : dataPorExtenso();
+  // o endereço (só no convite): o condomínio em negrito, o resto embaixo e o botão que abre o mapa
+  if (!LINK && partesDoEndereco().length) {
+    const [lugar, ...resto] = partesDoEndereco();
+    const onde = $("#onde");
+    const texto = criar("p", "onde-texto");
+    // uma linha pra rua e outra pro resto ("Bairro Glória – Macaé/RJ · CEP: 27933-270"), igual no lembrete
+    texto.append(criar("strong", "onde-lugar", `📍 ${lugar}`));
+    const [rua, ...cidade] = resto;
+    for (const parte of [rua, cidade.join(" · ")]) if (parte) texto.append(criar("span", "onde-endereco", parte));
+    const mapa = criar("a", "onde-mapa", "Abrir no mapa");
+    mapa.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(partesDoEndereco().map((l) => l.replace(/^CEP:?\s*/i, "")).join(", "))}`;
+    mapa.target = "_blank";
+    mapa.rel = "noopener";
+    onde.append(texto, mapa);
+    onde.hidden = false;
+  }
   $("#bebe").innerHTML = DESENHOS.paraSvg(DESENHOS.bebe, `Desenho do ${CHA.bebe}`);
   $("#convite-oi").textContent = CHA.convite.oi;
   $("#convite-barriguinha").textContent = CHA.convite.barriguinha;
@@ -267,6 +322,83 @@ const PLANILHA = (() => {
       return ok;
     }
   }
+  // o ursinho do pix (jm, 12/12): ao tocar em Copiar, ele aparece sorrindo, a moedinha pula e gira perto dele,
+  // ele abraça a moedinha, aparece o balãozinho de obrigado e os coraçõezinhos. As 2 imagens do ursinho (esperando
+  // e já com a moedinha no colo) só baixam quando a pessoa escolhe o pix. Sem animação (quem pediu menos movimento
+  // no celular), aparece direto o final: o ursinho abraçado na moedinha, o balãozinho e os corações.
+  const SVG_MOEDA = (id) => `<svg viewBox="0 0 100 100"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD94F"/><stop offset=".55" stop-color="#FFC046"/><stop offset="1" stop-color="#FF9A3A"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="url(#${id})" stroke="#8E3A26" stroke-width="5"/><circle cx="50" cy="50" r="32" fill="none" stroke="#C0612F" stroke-width="2.5"/><circle cx="50" cy="51" r="20" fill="#FF7D39" stroke="#9E4429" stroke-width="3.2"/><path d="M20 38A32 32 0 0 1 40 19" fill="none" stroke="#FFF4C8" stroke-width="5" stroke-linecap="round"/></svg>`;
+  const SVG_BRILHO = '<svg viewBox="0 0 20 20"><path d="M10 0 L12.6 7.4 L20 10 L12.6 12.6 L10 20 L7.4 12.6 L0 10 L7.4 7.4 Z"/></svg>';
+  const SVG_CORACAO = '<svg viewBox="0 0 24 22"><path d="M12 21.2C5 15.6.8 11.6.8 6.9.8 3.4 3.5.8 6.8.8 9 .8 10.9 2 12 3.8 13.1 2 15 .8 17.2.8c3.3 0 6 2.6 6 6.1 0 4.7-4.2 8.7-11.2 14.3z"/></svg>';
+  let abracos = 0;
+  function montarAbraco() {
+    abracos += 1;
+    const el = criar("div", "pix-abraco");
+    el.hidden = true;
+    const palco = criar("div", "pix-abraco-palco");
+    palco.setAttribute("aria-hidden", "true");
+    const chega = criar("div", "pix-abraco-chega"); // o ursinho aparecendo
+    const aperta = criar("div", "pix-abraco-aperta"); // o apertinho do abraço
+    const imagens = [["ursinho-pix-espera", "pix-urso-espera"], ["ursinho-pix", "pix-urso"]].map(([nome, classe]) => {
+      const foto = criar("picture", classe);
+      const webp = criar("source");
+      webp.type = "image/webp";
+      const img = criar("img");
+      img.alt = "";
+      img.width = 374;
+      img.height = 480;
+      foto.append(webp, img);
+      aperta.append(foto);
+      return { nome, webp, img };
+    });
+    chega.append(aperta);
+    const moeda = criar("span", "pix-moeda");
+    moeda.innerHTML = SVG_MOEDA(`pix-moeda-cor-${abracos}`);
+    palco.append(chega, moeda);
+    for (let i = 1; i <= 3; i++) {
+      const brilho = criar("span", `pix-brilho pix-brilho-${i}`);
+      brilho.innerHTML = SVG_BRILHO;
+      palco.append(brilho);
+    }
+    for (let i = 1; i <= 5; i++) {
+      const coracao = criar("span", `pix-coracao pix-coracao-${i}`);
+      coracao.innerHTML = SVG_CORACAO;
+      palco.append(coracao);
+    }
+    const fala = criar("p", "pix-abraco-fala", semOrfao(CHA.pix.abraco));
+    fala.setAttribute("aria-live", "polite");
+    el.append(fala, palco);
+
+    let pronto = null;
+    // baixa as 2 imagens (uma vez só); espera no máximo 2,5 s pra não travar o obrigado
+    function preparar() {
+      if (!pronto) {
+        pronto = Promise.race([
+          Promise.all(imagens.map(({ nome, webp, img }) => {
+            webp.srcset = `img/${nome}.webp?v=16`;
+            img.src = `img/${nome}.png?v=16`;
+            return img.decode().catch(() => {});
+          })),
+          new Promise((ok) => setTimeout(ok, 2500)),
+        ]);
+      }
+      return pronto;
+    }
+    async function tocar() {
+      await preparar();
+      el.classList.remove("tocando");
+      el.hidden = false;
+      void el.offsetWidth; // recomeça do começo se tocar de novo
+      el.classList.add("tocando");
+      el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+    }
+    function esconder() {
+      el.classList.remove("tocando");
+      el.hidden = true;
+    }
+    return { el, preparar, tocar, esconder };
+  }
+  const abracosDoPix = [];
+
   document.querySelectorAll("[data-pix]").forEach((caixa) => {
     const linha = criar("div", "pix-linha");
     const botao = criar("button", "botao-copiar", "📋 Copiar");
@@ -282,8 +414,10 @@ const PLANILHA = (() => {
     passo("Toque em ", "Copiar", ".");
     passo("No app do seu banco, entre em ", "Pix", " e escolha pagar com chave.");
     passo("Cole a chave, ponha o valor e confirme.");
+    const abraco = montarAbraco();
+    abracosDoPix.push(abraco);
     caixa.append(criar("span", "pix-rotulo", `Chave pix (${CHA.pix.tipoChave})`), linha,
-      criar("span", "pix-banco", `Banco: ${CHA.pix.banco} · ${CHA.pix.valor}`), passos);
+      criar("span", "pix-banco", `Banco: ${CHA.pix.banco} · ${CHA.pix.valor}`), passos, abraco.el);
     botao.addEventListener("click", async () => {
       const ok = await copiar(CHA.pix.chave);
       botao.textContent = ok ? "✓ Copiado!" : "Segure na chave pra copiar";
@@ -292,6 +426,7 @@ const PLANILHA = (() => {
         botao.textContent = "📋 Copiar";
         botao.classList.remove("copiado");
       }, 2600);
+      abraco.tocar();
     });
   });
 
@@ -409,11 +544,10 @@ const PLANILHA = (() => {
     radio.value = f.tamanho;
     const chip = criar("span", "chip");
     const selo = criar("span", "selo");
-    const faltam = criar("span", "faltam");
-    chip.append(criar("span", "tamanho-letra", f.tamanho), criar("span", "tamanho-nome", f.nome), faltam, selo);
+    chip.append(criar("span", "tamanho-letra", f.tamanho), criar("span", "tamanho-nome", f.nome), selo);
     opcao.append(radio, chip);
     $("#tamanhos").append(opcao);
-    tamanhos.push({ tamanho: f.tamanho, opcao, radio, selo, faltam });
+    tamanhos.push({ tamanho: f.tamanho, opcao, radio, selo });
   }
   // a lista inteira completou: no lugar dos tamanhos, o Noah agradece e diz que não precisa trazer nada
   let listaCompleta = false;
@@ -441,19 +575,35 @@ const PLANILHA = (() => {
       t.opcao.classList.toggle("completo", completo);
       t.selo.textContent = completo ? "completo 💙" : destaque.has(t.tamanho) ? (s ? "precisa mais" : "mais pedido") : "";
       t.selo.hidden = !t.selo.textContent;
-      t.faltam.textContent = s && !completo ? `faltam ${s.faltam[t.tamanho]}` : "";
-      t.faltam.hidden = !t.faltam.textContent;
+      // quantas faltam de cada tamanho não aparece aqui (jm, 12/12: "só eu mesmo ver tá bom"): só no pessoal.html
     }
   }
   pintarTamanhos(null);
   if (PLANILHA.ligada) PLANILHA.situacao().then((s) => s && pintarTamanhos(s));
 
   const tamanhoMarcado = () => (form.querySelector('input[name="tamanho"]:checked') || {}).value || "";
-  // escolheu o pix: abre a chave e o passo a passo logo embaixo
+  // escolheu o pix: abre a chave e o passo a passo logo embaixo (e o ursinho do pix já vai baixando)
   // (é chamada antes desta linha, pelo pintarTamanhos: por isso não usa o tamanhoMarcado)
   function mostrarPix() {
     const marcado = form.querySelector('input[name="tamanho"]:checked');
     $("#pix-detalhes").hidden = listaCompleta || !marcado || marcado.value !== "pix";
+    if (!$("#pix-detalhes").hidden) abracosDoPix.forEach((a) => a.preparar());
+    atualizarMimo(marcado ? marcado.value : "");
+  }
+
+  // o mimo combina com a fralda (jm, 12/12): com o tamanho escolhido, vira o item dele ("Também quero levar
+  // 1 pomada para assaduras"); com a mamãe escolhendo, combina com o que ela escolher. Quem escolhe o pix (ou chega
+  // com a lista completa) não vê o mimo.
+  function atualizarMimo(valor) {
+    const semMimo = listaCompleta || valor === "pix";
+    $(".mimo").hidden = semMimo;
+    if (semMimo) campoMimo.checked = false;
+    const fralda = fraldaDoTamanho(valor);
+    const item = fralda && fralda.mimo;
+    $("#mimo-convite").textContent = item ? CHA.mimo.conviteItem.replace("{mimo}", item) : CHA.mimo.convite;
+    $("#mimo-explicacao").textContent = item
+      ? CHA.mimo.explicacaoItem.replace("{tamanho}", fralda.tamanho)
+      : valor === "*" ? CHA.mimo.explicacaoMamae : CHA.mimo.explicacao;
   }
   $("#escolha-fralda").addEventListener("change", mostrarPix);
 
@@ -506,11 +656,14 @@ const PLANILHA = (() => {
     botaoGerar.textContent = "Fazendo seus cartões...";
     try {
       const nome = NOMES.entender(nomeCompleto).nome;
-      let pedido = { nome, chamado, telefone, tamanho, mimo: campoMimo.checked };
+      const mimo = campoMimo.checked && !$(".mimo").hidden;
+      let pedido = { nome, chamado, telefone, tamanho, mimo };
       let repetido = false;
       if (PLANILHA.ligada) {
+        // link: por onde a pessoa veio (convite, papai ou mamae); mimos: o mimo de cada fralda (vai pra planilha)
         const r = await PLANILHA.enviar({
-          acao: "registrar", nome: nomeCompleto, chamado, telefone, tamanho, mimo: campoMimo.checked,
+          acao: "registrar", nome: nomeCompleto, chamado, telefone, tamanho, mimo, link: CHA.link,
+          mimos: Object.fromEntries(CHA.fraldas.map((f) => [f.tamanho, f.mimo || ""])),
           metas: PLANILHA.metas(), mensagens: CHA.mensagens.length,
         });
         if (r && r.erro === "completo") {
@@ -537,7 +690,7 @@ const PLANILHA = (() => {
       campoNome.value = nomeCompleto;
       campoTelefone.value = telefoneFormatado(telefone);
       try {
-        localStorage.setItem(MEMORIA, JSON.stringify({ nome: nomeCompleto, telefone: telefoneFormatado(telefone), chamado, tamanho, mimo: campoMimo.checked }));
+        localStorage.setItem(MEMORIA, JSON.stringify({ nome: nomeCompleto, telefone: telefoneFormatado(telefone), chamado, tamanho, mimo }));
       } catch (e2) {
         // sem memória: só não lembra na próxima vez
       }
@@ -553,11 +706,12 @@ const PLANILHA = (() => {
   function mostrarResultado(d, pngs, repetido) {
     dadosAtuais = d;
     enderecos.forEach((u) => URL.revokeObjectURL(u));
-    const base = `cha-do-noah-${semAcento(d.nome).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "cartao"}`;
+    const base = `${LINK ? "noah" : "cha-do-noah"}-${semAcento(d.nome).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "cartao"}`;
     arquivos = [
-      new File([pngs[0]], `${base}-recado.png`, { type: "image/png" }),
+      new File([pngs[0]], `${base}-${LINK ? "cartao-de-lembranca" : "recado"}.png`, { type: "image/png" }),
       new File([pngs[1]], `${base}-lembrete.png`, { type: "image/png" }),
     ];
+    $("#img-recado").alt = LINK ? `Cartão de lembrança do ${CHA.bebe}` : `Cartão com o recado do ${CHA.bebe}`;
     enderecos = arquivos.map((a) => URL.createObjectURL(a));
     $("#img-recado").src = enderecos[0];
     $("#img-lembrete").src = enderecos[1];
@@ -567,16 +721,22 @@ const PLANILHA = (() => {
     $("#baixar-lembrete").download = arquivos[1].name;
     $("#resultado-titulo").textContent = `Prontinho, ${d.nome}!`;
     let leva;
-    if (d.pix) leva = `Você escolheu mandar um pix pro ${CHA.bebe} 💙${d.mimo ? " E vai levar um mimo 🎁" : ""}`;
-    else if (!d.fralda) leva = `As fraldas da lista já estão garantidas: você vai levar ${d.mimo ? "o seu abraço e um mimo 🎁" : "só o seu abraço 💙"}`;
+    if (d.pix) leva = `Você escolheu mandar um pix pro ${CHA.bebe} 💙`;
+    else if (!d.fralda) leva = LINK ? "As fraldas da lista já estão garantidas: não precisa mandar nada 💙" : "As fraldas da lista já estão garantidas: você vai levar só o seu abraço 💙";
     else {
-      const fralda = `fralda ${d.fralda.tamanho} (${d.fralda.nome})${d.mimo ? " + um mimo 🎁" : ""}`;
-      leva = d.mamaeEscolheu ? `A mamãe escolheu pra você: ${fralda}.` : `Você vai levar: ${fralda}.`;
+      const fralda = `fralda ${d.fralda.tamanho} (${d.fralda.nome})${d.mimo ? ` + ${d.mimoItem || "um mimo"} 🎁` : ""}`;
+      leva = d.mamaeEscolheu ? `A mamãe escolheu pra você: ${fralda}.` : `${LINK ? LINK.levar : "Você vai levar:"} ${fralda}.`;
     }
     $("#resultado-fralda").textContent = (repetido ? "Você já tinha feito seus cartões 💙 " : "") + leva;
-    $("#lembrete-resumo").textContent = `${d.fralda ? `Fralda ${d.fralda.tamanho}` : d.pix ? `Pix pro ${CHA.bebe}` : "Seu abraço"}${d.mimo ? " + mimo" : ""} · ${d.dataExtenso.split(",")[0]}, ${CHA.data.split("-").reverse().slice(0, 2).join("/")}`;
+    const quando = LINK ? LINK.para : `${d.dataExtenso.split(",")[0]}, ${CHA.data.split("-").reverse().slice(0, 2).join("/")}`;
+    $("#lembrete-resumo").textContent = `${d.fralda ? `Fralda ${d.fralda.tamanho}` : d.pix ? `Pix pro ${CHA.bebe}` : "Seu abraço"}${d.mimo ? " + mimo" : ""} · ${quando}`;
     avisoResultado.textContent = "";
     $("#pix-resultado").hidden = !d.pix;
+    // o ursinho do pix de baixo começa escondido (aparece no Copiar de novo, se a pessoa tocar)
+    abracosDoPix.forEach((a) => {
+      if (a.el.closest("#pix-resultado")) a.esconder();
+      if (d.pix) a.preparar();
+    });
     $("#pix-feito").hidden = false;
     $("#aulinhas").hidden = true;
     $("#aulinha-sorteada").hidden = true;
@@ -597,13 +757,15 @@ const PLANILHA = (() => {
       }
       return;
     }
-    window.open(`https://wa.me/55${dadosAtuais.telefone}?text=${encodeURIComponent(textoDoWhatsApp(dadosAtuais, location.href.split(/[?#]/)[0]))}`, "_blank", "noopener");
+    // (o api.whatsapp.com e não o wa.me: o wa.me troca os emojis por "�" quando redireciona)
+    window.open(`https://api.whatsapp.com/send?phone=55${dadosAtuais.telefone}&text=${encodeURIComponent(textoDoWhatsApp(dadosAtuais, location.href.split(/[?#]/)[0]))}`, "_blank", "noopener");
     avisoResultado.textContent = "Neste aparelho o WhatsApp só recebe o texto. Pra mandar as fotos, toque em Baixar e anexe na conversa.";
   });
 
   $("#outra").addEventListener("click", () => {
     resultado.hidden = true;
     form.reset();
+    abracosDoPix.forEach((a) => a.esconder());
     mostrarPix();
     chamadoManualPara = "";
     atualizarPreviaOi();

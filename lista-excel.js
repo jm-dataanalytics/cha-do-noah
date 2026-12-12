@@ -118,14 +118,15 @@ const LISTA_EXCEL = (() => {
       ["WhatsApp", 17, "center"],
       ["Fralda", 9, "center"],
       ["Quem escolheu", 15, "center"],
-      ["Mimo", 8, "center"],
-      ["Cartinha nº", 11, "center"],
+      ["Mimo", 27, "left"], // o item que combina com a fralda ("1 pomada para assaduras")
+      ["Cartinha nº", 10, "center"],
+      ["Link", 9, "center"], // por onde a pessoa veio: Convite, Papai ou Mamãe
       ["Preencheu em", 17, "center"],
-      ["Chegou ✓", 11, "center"],
+      ["Chegou ✓", 10, "center"],
     ];
     colunas.forEach(([, largura], j) => (lista.getColumn(j + 1).width = largura));
     const n = pessoal.length;
-    titulo(lista, "J", `${CHA.titulo} · a lista do pessoal`,
+    titulo(lista, "K", `${CHA.titulo} · a lista do pessoal`,
       `${dataDoCha()} · ${n} ${n === 1 ? "pessoa" : "pessoas"} · lista tirada em ${dataCurta(agora)}, às ${hora(agora)}`);
     lista.getRow(4).values = colunas.map(([c]) => c);
     cabecalho(lista.getRow(4));
@@ -139,16 +140,17 @@ const LISTA_EXCEL = (() => {
         p.whatsapp,
         p.fralda || SEM_FRALDA,
         p.fralda || p.quemEscolheu === "pix" ? p.quemEscolheu : "lista completa",
-        p.mimo ? "Sim" : "",
+        p.mimo ? p.mimoItem || "Sim" : "",
         p.mensagem || "",
+        comMaiuscula(p.link || "convite"),
         isNaN(quando) ? "" : paraExcel(quando),
         "",
       ];
       linha.getCell(5).font = { bold: true };
     });
     corpo(lista, 5, n, colunas);
-    lista.getColumn(9).numFmt = "dd/mm/yyyy hh:mm";
-    if (n) lista.autoFilter = { from: "A4", to: `J${4 + n}` };
+    lista.getColumn(10).numFmt = "dd/mm/yyyy hh:mm";
+    if (n) lista.autoFilter = { from: "A4", to: `K${4 + n}` };
     impressao(lista, true, "4:4");
 
     // ---------- Fraldas: a contagem (com fórmulas: se mudar algo na Lista, aqui acompanha) ----------
@@ -186,13 +188,25 @@ const LISTA_EXCEL = (() => {
       c.alignment = { vertical: "middle", horizontal: j === 2 ? "left" : "center" };
       c.border = { top: { style: "medium", color: { argb: COR.escuro } }, bottom: borda, left: borda, right: borda };
     });
+    // (o mimo conta as linhas com o Nº preenchido e alguma coisa escrita no Mimo: assim o cabeçalho não entra)
+    const conta = (filtro) => pessoal.filter(filtro).length;
+    const linkDe = (p) => p.link || "convite";
+    const mimos = [...new Set(CHA.fraldas.map((f) => f.mimo).filter(Boolean))];
     const extras = [
       ["Pessoas na lista", { formula: "COUNT(Lista!$A:$A)", result: n }],
-      ["Vão levar mimo", { formula: 'COUNTIF(Lista!$G:$G,"Sim")', result: pessoal.filter((p) => p.mimo).length }],
-      ["Vão mandar pix (no lugar da fralda)", { formula: 'COUNTIF(Lista!$F:$F,"pix")', result: pessoal.filter((p) => p.quemEscolheu === "pix").length }],
-      ["Sem fralda (lista já completa)", { formula: 'COUNTIF(Lista!$F:$F,"lista completa")', result: pessoal.filter((p) => !p.fralda && p.quemEscolheu !== "pix").length }],
+      ["Vão levar mimo", { formula: 'COUNTIFS(Lista!$G:$G,"?*",Lista!$A:$A,">0")', result: conta((p) => p.mimo) }],
+      ["Vão mandar pix (no lugar da fralda)", { formula: 'COUNTIF(Lista!$F:$F,"pix")', result: conta((p) => p.quemEscolheu === "pix") }],
+      ["Sem fralda (lista já completa)", { formula: 'COUNTIF(Lista!$F:$F,"lista completa")', result: conta((p) => !p.fralda && p.quemEscolheu !== "pix") }],
+      null,
+      ["Vieram pelo convite", { formula: 'COUNTIF(Lista!$I:$I,"Convite")', result: conta((p) => linkDe(p) === "convite") }],
+      ["Vieram pelo link do papai", { formula: 'COUNTIF(Lista!$I:$I,"Papai")', result: conta((p) => linkDe(p) === "papai") }],
+      ["Vieram pelo link da mamãe", { formula: 'COUNTIF(Lista!$I:$I,"Mamãe")', result: conta((p) => linkDe(p) === "mamãe") }],
+      null,
+      ...mimos.map((m) => [`Mimo: ${m}`, { formula: `COUNTIF(Lista!$G:$G,"${m}")`, result: conta((p) => p.mimo && p.mimoItem === m) }]),
     ];
-    extras.forEach(([rotulo, valor], i) => {
+    extras.forEach((extra, i) => {
+      if (!extra) return; // uma linha em branco entre os grupos
+      const [rotulo, valor] = extra;
       const r = rTotal + 2 + i;
       fraldas.mergeCells(`A${r}:C${r}`);
       const a = fraldas.getCell(`A${r}`);

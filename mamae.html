@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR" data-link="mamae">
+<!-- GERADO pelo testes/gerar_links.py a partir do index.html: não mexa aqui, mexa no index.html e rode de novo -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Um recadinho do Noah</title>
+  <meta name="description" content="Oi, titia! Oi, titio! Escolha uma fraldinha pro Noah e ganhe um recado dele só pra você.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Um recadinho do Noah 💙">
+  <meta property="og:description" content="Oi, titia! Oi, titio! Escolha uma fraldinha pro Noah e ganhe um recado dele só pra você.">
+  <meta property="og:url" content="https://jm-dataanalytics.github.io/cha-do-noah/mamae.html">
+  <meta property="og:image" content="https://jm-dataanalytics.github.io/cha-do-noah/img/previa-recadinho.png?v=16">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="theme-color" content="#D3E8FA">
+  <link rel="icon" href="img/icone.svg" type="image/svg+xml">
+  <link rel="icon" href="img/noah.ico" sizes="any">
+  <link rel="apple-touch-icon" href="img/icone-180.png">
+  <link rel="manifest" href="manifest.webmanifest?v=16">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+  <!-- o ?v= muda a cada versão: assim o navegador nunca mistura arquivo novo com velho -->
+  <link rel="stylesheet" href="estilo.css?v=16">
+</head>
+<body>
+  <div class="ceu" aria-hidden="true">
+    <svg class="nuvem nuvem-1" viewBox="0 0 160 76"><circle cx="36" cy="46" r="26"/><circle cx="72" cy="32" r="30"/><circle cx="112" cy="42" r="24"/><rect x="30" y="44" width="104" height="28" rx="14"/></svg>
+    <svg class="nuvem nuvem-2" viewBox="0 0 160 76"><circle cx="36" cy="46" r="26"/><circle cx="72" cy="32" r="30"/><circle cx="112" cy="42" r="24"/><rect x="30" y="44" width="104" height="28" rx="14"/></svg>
+    <svg class="nuvem nuvem-3" viewBox="0 0 160 76"><circle cx="36" cy="46" r="26"/><circle cx="72" cy="32" r="30"/><circle cx="112" cy="42" r="24"/><rect x="30" y="44" width="104" height="28" rx="14"/></svg>
+    <svg class="brilho brilho-1" viewBox="0 0 20 20"><path d="M10 0 L12.6 7.4 L20 10 L12.6 12.6 L10 20 L7.4 12.6 L0 10 L7.4 7.4 Z"/></svg>
+    <svg class="brilho brilho-2" viewBox="0 0 20 20"><path d="M10 0 L12.6 7.4 L20 10 L12.6 12.6 L10 20 L7.4 12.6 L0 10 L7.4 7.4 Z"/></svg>
+    <svg class="brilho brilho-3" viewBox="0 0 20 20"><path d="M10 0 L12.6 7.4 L20 10 L12.6 12.6 L10 20 L7.4 12.6 L0 10 L7.4 7.4 Z"/></svg>
+  </div>
+
+  <main class="pagina">
+    <header class="topo">
+      <div class="bebe" id="bebe"></div>
+      <h1 id="titulo"><span class="titulo-chamada">Um recadinho do</span> Noah</h1>
+      <p class="data" id="data"></p>
+    </header>
+
+    <div class="painel-espiado">
+      <!-- o ursinho de aquarela desce de balão e pousa no canto do formulário (igual no cartão do recado);
+           o coelhinho espia do outro lado -->
+      <picture class="ursinho-pousando" aria-hidden="true">
+        <source srcset="img/ursinho-voando.webp?v=13" type="image/webp">
+        <img src="img/ursinho-voando.png?v=13" alt="" width="380" height="480">
+      </picture>
+      <div class="espia espia-esquerda" data-bicho="coelho" data-parte="cabeca" aria-hidden="true"></div>
+      <section class="painel" aria-label="Pegar meus cartões">
+        <div class="fala-do-noah">
+          <p class="fala-oi" id="convite-oi"></p>
+          <p id="convite-barriguinha"></p>
+        </div>
+        <form id="form" novalidate>
+          <label class="rotulo" for="nome">Seu nome</label>
+          <input id="nome" name="nome" type="text" autocomplete="name" maxlength="40" placeholder="Ex.: Ana Paula" required>
+          <small class="dica-campo">Do jeito que a família te chama.</small>
+
+          <fieldset class="escolha">
+            <legend class="rotulo">O Noah vai te chamar de:</legend>
+            <div class="chamados" id="chamados"></div>
+            <p class="previa-oi" id="previa-oi" aria-live="polite"></p>
+          </fieldset>
+
+          <label class="rotulo" for="telefone">Seu WhatsApp (com DDD)</label>
+          <input id="telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(21) 99999-9999" required>
+
+          <fieldset class="escolha" id="escolha-fralda" tabindex="-1">
+            <legend class="rotulo titulo-ajudinha" id="titulo-ajudinha">Uma Fraldinha para o Noah 💙</legend>
+            <p class="fala" id="convite-ajudinha"></p>
+            <div class="tamanhos" id="tamanhos"></div>
+            <p class="ou" aria-hidden="true"><span>ou</span></p>
+            <p class="fala fala-mamae" id="convite-mamae"></p>
+            <label class="tamanho mamae-escolhe">
+              <input type="radio" name="tamanho" value="*">
+              <span class="chip">
+                <span class="pedido-mamae" id="pedido-mamae"></span>
+                <span class="botao-mamae" id="botao-mamae"></span>
+              </span>
+            </label>
+            <p class="ou" aria-hidden="true"><span>ou</span></p>
+            <label class="tamanho pix-escolhe">
+              <input type="radio" name="tamanho" value="pix">
+              <span class="chip">
+                <span class="pedido-pix" id="pedido-pix"></span>
+                <span class="botao-pix" id="botao-pix"></span>
+              </span>
+            </label>
+            <div class="pix-detalhes" id="pix-detalhes" hidden>
+              <p class="fala" id="pix-fala"></p>
+              <div class="pix-caixa" data-pix></div>
+            </div>
+          </fieldset>
+
+          <label class="mimo">
+            <input type="checkbox" id="mimo">
+            <span class="chip">
+              <span class="mimo-presente" id="mimo-presente" aria-hidden="true"></span>
+              <span class="mimo-textos"><strong id="mimo-convite">Também quero levar um mimo</strong><small id="mimo-explicacao"></small></span>
+              <span class="mimo-marca" aria-hidden="true"></span>
+            </span>
+          </label>
+
+          <p class="aviso" id="aviso" role="alert"></p>
+          <button class="botao botao-principal" id="gerar" type="submit">Fazer meus cartões 💙</button>
+        </form>
+        <p class="privacidade" id="privacidade"></p>
+      </section>
+      <div class="espia espia-esquerda frente" data-bicho="coelho" data-parte="patas" aria-hidden="true"></div>
+    </div>
+
+    <section class="resultado" id="resultado" hidden>
+      <h2 id="resultado-titulo" aria-live="polite">Prontinho!</h2>
+      <p class="fralda" id="resultado-fralda"></p>
+      <figure class="cartao-principal">
+        <img id="img-recado" alt="Cartão com o recado do Noah" width="1080" height="1620">
+      </figure>
+      <div class="acoes">
+        <button class="botao botao-whatsapp" id="compartilhar" type="button">💚 Mandar os cartões pro WhatsApp</button>
+        <p class="aviso aviso-suave" id="aviso-resultado" role="status"></p>
+        <a class="botao botao-claro" id="baixar-recado" download>⬇️ Baixar o cartão</a>
+      </div>
+      <section class="pix-resultado" id="pix-resultado" hidden>
+        <h3>O pix pro Noah 💙</h3>
+        <div class="pix-caixa" data-pix></div>
+        <button class="botao botao-pix-feito" id="pix-feito" type="button">Já fiz o pix 💙</button>
+        <div class="aulinhas" id="aulinhas" hidden>
+          <p class="fala" id="pix-obrigado"></p>
+          <div class="aulinhas-lista" id="aulinhas-lista"></div>
+          <button class="link" id="sorteia-aulinha" type="button">🎲 Tanto faz, sorteia pra mim!</button>
+          <div class="aulinha-sorteada" id="aulinha-sorteada" aria-live="polite" hidden>
+            <span class="aulinha-saiu" id="aulinha-saiu">Saiu pra você:</span>
+            <strong class="aulinha-titulo" id="aulinha-titulo"></strong>
+            <a class="botao botao-principal" id="aulinha-baixar" download>📄 Baixar a aulinha</a>
+            <small class="aulinha-dica" id="aulinha-dica">Quer de outro assunto também? É só tocar nele aí em cima.</small>
+          </div>
+        </div>
+      </section>
+      <div class="lembrete-pequeno">
+        <img id="img-lembrete" alt="Cartão do lembrete" width="1080" height="1350">
+        <div class="lembrete-textos">
+          <strong>Seu lembrete</strong>
+          <span id="lembrete-resumo"></span>
+          <a class="baixar" id="baixar-lembrete" download>⬇️ Baixar o lembrete</a>
+        </div>
+      </div>
+      <p class="dica">No celular, também dá pra tocar e segurar no cartão pra salvar na galeria.</p>
+      <button class="link" id="outra" type="button">Fazer pra outra pessoa</button>
+    </section>
+  </main>
+
+  <!-- no fim da página: os balões e o ursinho sentado de aquarela saindo das nuvens (igual no cartão do lembrete) -->
+  <footer class="rodape">
+    <picture class="rodape-baloes" aria-hidden="true">
+      <source srcset="img/baloes.webp?v=13" type="image/webp">
+      <img src="img/baloes.png?v=13" alt="" width="213" height="340" loading="lazy">
+    </picture>
+    <picture class="rodape-ursinho" aria-hidden="true">
+      <source srcset="img/ursinho-sentado.webp?v=13" type="image/webp">
+      <img src="img/ursinho-sentado.png?v=13" alt="" width="234" height="320" loading="lazy">
+    </picture>
+    <svg class="rodape-nuvem rodape-nuvem-1" viewBox="0 0 160 76" aria-hidden="true"><circle cx="36" cy="46" r="26"/><circle cx="72" cy="32" r="30"/><circle cx="112" cy="42" r="24"/><rect x="30" y="44" width="104" height="28" rx="14"/></svg>
+    <svg class="rodape-nuvem rodape-nuvem-2" viewBox="0 0 160 76" aria-hidden="true"><circle cx="36" cy="46" r="26"/><circle cx="72" cy="32" r="30"/><circle cx="112" cy="42" r="24"/><rect x="30" y="44" width="104" height="28" rx="14"/></svg>
+    <p class="rodape-texto">Feito com muito amor pro Noah <span class="rodape-coracao">♥</span></p>
+  </footer>
+
+  <script src="config.js?v=16"></script>
+  <script src="nomes.js?v=16"></script>
+  <script src="desenhos.js?v=16"></script>
+  <script src="cartoes.js?v=16"></script>
+  <script src="app.js?v=16"></script>
+  <script src="exemplo.js?v=16"></script>
+</body>
+</html>

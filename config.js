@@ -12,7 +12,14 @@ const CHA = {
 
   // o que ficar vazio ("") não aparece no lembrete
   horario: "",   // ex.: "15h"
-  local: "",     // ex.: "Rua das Flores, 123 - Centro"
+  // onde é o chá (jm, 12/12), do jeito que ele escreveu: aparece no convite (com o botão do mapa), no lembrete
+  // e no WhatsApp. Só no link do convite: os links do papai e da mamãe não mostram o endereço.
+  local: [
+    "Condomínio Quintas da Glória – Torre 1",
+    "Estrada Heroína Lima Vieira Azevedo, 80",
+    "Bairro Glória – Macaé/RJ",
+    "CEP: 27933-270",
+  ],
   observacao: "", // um aviso a mais, se quiser
 
   // o que cada pessoa leva (igual à lista de papel)
@@ -21,13 +28,16 @@ const CHA = {
   // As 50 fraldas, na proporção que vocês querem. Com a planilha ligada, o site vai mostrando só
   // os tamanhos que ainda faltam (o que completar fica apagado). Quando as 50 completam, o site para de
   // pedir fralda e agradece. Pra abrir mais, é só aumentar os números aqui.
+  // O número que falta de cada tamanho NÃO aparece no site (jm, 12/12: "só eu mesmo ver tá bom"): só na página do pessoal.
+  // "mimo" = o presentinho que combina com cada fralda (jm, 12/12): quem marcar "Também quero levar um mimo"
+  // leva este item junto com a fralda.
   fraldas: [
-    { tamanho: "RN", nome: "Recém-nascido", pacotes: 2 },
-    { tamanho: "P", nome: "Pequena", pacotes: 5 },
-    { tamanho: "M", nome: "Média", pacotes: 15 },
-    { tamanho: "G", nome: "Grande", pacotes: 15 },
-    { tamanho: "GG", nome: "Extra grande", pacotes: 10 },
-    { tamanho: "XG", nome: "Extra grande", pacotes: 3 },
+    { tamanho: "RN", nome: "Recém-nascido", pacotes: 2, mimo: "1 pomada para assaduras" },
+    { tamanho: "P", nome: "Pequena", pacotes: 5, mimo: "1 pacote de lenços umedecidos" },
+    { tamanho: "M", nome: "Média", pacotes: 15, mimo: "1 sabonete líquido infantil" },
+    { tamanho: "G", nome: "Grande", pacotes: 15, mimo: "1 pomada para assaduras" },
+    { tamanho: "GG", nome: "Extra grande", pacotes: 10, mimo: "1 pacote de lenços umedecidos" },
+    { tamanho: "XG", nome: "Extra grande", pacotes: 3, mimo: "1 shampoo infantil" },
   ],
 
   // A "memória" do site: o endereço da planilha do Google (App da Web do jm, ligado em 02/11).
@@ -67,16 +77,38 @@ const CHA = {
     tamanho: "M",
   },
 
-  // O mimo é opcional. Quem marcar ganha um recadinho especial no lembrete (um destes).
+  // O mimo é opcional e combina com a fralda (o "mimo" de cada tamanho, lá em cima). Quem marcar ganha um
+  // recadinho especial no lembrete, de acordo com o mimo. Quem escolhe o pix não vê o mimo (o pix já é o presente).
+  // {mimo} vira o item ("1 pomada para assaduras") e {tamanho} vira o tamanho da fralda.
   mimo: {
     convite: "Também quero levar um mimo",
-    explicacao: "É opcional: do jeitinho do seu coração.",
+    conviteItem: "Também quero levar {mimo}",
+    explicacao: "Cada fraldinha tem um mimo que combina com ela. É opcional: do jeitinho do seu coração.",
+    explicacaoItem: "É o mimo que combina com a fralda {tamanho}. É opcional: do jeitinho do seu coração.",
+    explicacaoMamae: "Ele combina com a fralda que a mamãe escolher. É opcional: do jeitinho do seu coração.",
+    recadinhos: {
+      "1 pomada para assaduras": [
+        "Pomada pra assadura? Meu bumbum agradece de coração, e olha que ele nem chegou ainda!",
+        "Com a sua pomada, assadura não vai ter vez por aqui. Obrigado por cuidar de mim até nos detalhes!",
+      ],
+      "1 pacote de lenços umedecidos": [
+        "Lenço umedecido é o melhor amigo de quem troca fralda. A mamãe e o papai já estão te agradecendo!",
+        "Vão ser muitas trocas de fralda, e em cada uma vai ter um pouquinho do seu carinho. Obrigado!",
+      ],
+      "1 sabonete líquido infantil": [
+        "Sabonete pro meu banho? Vou sair cheiroso e pensando em você!",
+        "Com o seu sabonete, a hora do banho vai ter cheirinho de carinho. Obrigado!",
+      ],
+      "1 shampoo infantil": [
+        "Shampoo pra mim? Ainda tenho pouco cabelo, mas prometo caprichar pra usar tudo!",
+        "Com o seu shampoo, meu cabelo vai ficar macio e cheiroso. Obrigado por pensar nisso!",
+      ],
+    },
+    // se o mimo de alguma fralda mudar e não tiver recadinho dele aqui em cima, vale um destes
     mensagens: [
-      "Um mimo pra mim? Já estou curioso pra descobrir o que é!",
       "Mimo é um abraço que vem embrulhado. Obrigado pelo carinho a mais!",
       "Vou crescer sabendo que fui muito amado desde o comecinho. Obrigado pelo mimo!",
       "Com mimo e tudo? Assim eu fico mal-acostumado! Obrigado!",
-      "Seu mimo vai ser surpresa, e eu adoro surpresas!",
       "Fralda e mimo: você pensou em tudo! Meu coraçãozinho agradece.",
       "Obrigado pelo mimo! Prometo retribuir com muitos sorrisos.",
       "Cada mimo vira uma lembrança bonita, e a sua eu vou guardar com carinho.",
@@ -94,6 +126,51 @@ const CHA = {
     botao: "Prefiro mandar um pix 💙",
     fala: "Sem problema nenhum! Pode mandar um pix de qualquer valor, a partir de R$ 5, que o papai e a mamãe compram as fraldinhas pra mim. E o meu papai preparou um presentinho de volta: uma aulinha curtinha em PDF, pra você escolher depois do pix. 🤓",
     obrigado: "Obrigado! 🥹 O meu papai separou umas aulinhas pra você. Escolha o assunto, que eu sorteio uma:",
+    // quando a pessoa toca em Copiar (jm, 12/12): o ursinho aparece sorrindo, a moedinha pula e gira, ele abraça
+    // a moedinha, aparece este balãozinho e os coraçõezinhos. Nos links do papai e da mamãe, a frase é a deles.
+    abraco: "Meu papai e minha mamãe me contaram que você fez isso de coração… e mesmo sem saber falar, já quero te agradecer! 🥹❤️",
+  },
+
+  // OS 3 LINKS (jm, 12/12): o convite oficial (index.html, com o endereço) e os cartões de lembrança do papai
+  // (papai.html) e da mamãe (mamae.html), pra quem quer mandar uma fraldinha (ou um pix) sem ir ao chá.
+  // Os 3 usam a mesma lista de fraldas (a mesma planilha); a coluna "Link" diz por onde cada pessoa veio.
+  // Nos links do papai e da mamãe, o cartão é o "cartão de lembrança" (o texto do jm, aqui embaixo, sem os
+  // emojis: no cartão eles podem virar quadradinho em celular antigo) no lugar da cartinha nº 1 a 100.
+  links: {
+    papai: {
+      titulo: "Um recadinho do Noah",
+      subtitulo: "pra quem quiser me dar uma fraldinha 💙",
+      convite: {
+        barriguinha: "Ainda estou aqui na barriguinha da mamãe, mas o meu papai já me contou de vocês! Estou contando os dias pra chegar.",
+        completa: "Muita gente quis cuidar de mim, e a lista das fraldas ficou completa! 🥹 Então você não precisa mandar nada: o seu carinho já chegou aqui, e eu fiquei todo bobo.",
+      },
+      pix: {
+        abraco: "Meu papai me contou que você fez isso de coração… e mesmo sem saber falar, já quero te agradecer! 🥹❤️",
+      },
+      lembranca: "O meu papai me contou que esse carinho veio de alguém muito especial! 🥹 Ele disse que foi de coração, e eu ainda sou pequenininho para entender tudo isso… mas já quero agradecer com muito amor! ❤️ Obrigado por fazer parte da minha história! 🪙",
+      levar: "Pra entregar pro meu papai:",
+      tituloCartao: "Um recadinho", // em cima do cartão (o título inteiro não cabe do lado dos balões)
+      pixInfo: "Com o seu pix, o papai e a mamãe compram as fraldinhas pra mim.",
+      para: "pro papai",
+      entregar: "Pode entregar pro meu papai quando for melhor pra você.",
+    },
+    mamae: {
+      titulo: "Um recadinho do Noah",
+      subtitulo: "pra quem quiser me dar uma fraldinha 💙",
+      convite: {
+        barriguinha: "Ainda estou aqui na barriguinha da mamãe, e ela já me contou de vocês! Estou contando os dias pra chegar.",
+        completa: "Muita gente quis cuidar de mim, e a lista das fraldas ficou completa! 🥹 Então você não precisa mandar nada: o seu carinho já chegou aqui, e eu fiquei todo bobo.",
+      },
+      pix: {
+        abraco: "Minha mamãe me contou que você fez isso de coração… e mesmo sem saber falar, já quero te agradecer! 🥹❤️",
+      },
+      lembranca: "A minha mamãe me contou que alguém muito especial deixou um carinho para mim! 🥹 Ela disse que cada gesto de amor faz toda a diferença nessa nossa caminhada. Ainda nem cheguei, mas já sou muito amado! Obrigado por tanto carinho! ❤️🪙",
+      levar: "Pra entregar pra minha mamãe:",
+      tituloCartao: "Um recadinho",
+      pixInfo: "Com o seu pix, o papai e a mamãe compram as fraldinhas pra mim.",
+      para: "pra mamãe",
+      entregar: "Pode entregar pra minha mamãe quando for melhor pra você.",
+    },
   },
 
   // As aulinhas (presente de quem faz o pix), em PDF na pasta aulinhas/. A pessoa escolhe o assunto e o site
@@ -227,3 +304,13 @@ const CHA = {
   ],
   assinatura: "Com carinho,",
 };
+
+// Qual dos 3 links a pessoa abriu: o papai.html e o mamae.html dizem no <html data-link="...">; o resto
+// (o convite, o pessoal e o sorteio) é o convite. Nos links do papai e da mamãe, os textos deles entram por cima.
+CHA.link = (typeof document !== "undefined" && document.documentElement.dataset.link) || "convite";
+if (CHA.links[CHA.link]) {
+  const l = CHA.links[CHA.link];
+  CHA.titulo = l.titulo;
+  Object.assign(CHA.convite, l.convite);
+  Object.assign(CHA.pix, l.pix);
+}

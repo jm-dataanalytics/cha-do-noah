@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="estilo.css?v=15">
+  <link rel="stylesheet" href="estilo.css?v=16">
   <style>
     .pagina-pessoal { max-width: 640px; }
     .topo-pessoal { text-align: center; margin-bottom: 18px; }
@@ -45,6 +45,17 @@
     .painel .fala:last-child { margin-bottom: 0; }
     .painel .botao + .fala, .painel .fala + .botao { margin-top: 12px; }
     .dica-pequena { margin: 10px 0 0; font-size: 0.85rem; color: var(--suave); }
+    .por-link, .mimos { margin: 6px 0 0; font-weight: 700; color: var(--suave); }
+    .por-link:empty, .mimos:empty { display: none; }
+    .links-do-cha { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .link-do-cha { display: grid; gap: 4px; padding: 12px 14px; background: #fbfdff; border: 1px solid var(--borda); border-radius: 14px; }
+    .link-do-cha strong { color: var(--azul-escuro); }
+    .link-texto { font-size: 0.9rem; color: var(--suave); }
+    .link-url { font-size: 0.85rem; color: var(--azul-forte); overflow-wrap: anywhere; }
+    .link-botoes { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 6px; }
+    .botao-whats-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; font-weight: 800; color: #fff; text-decoration: none; background: var(--verde-whatsapp); border-radius: 12px; }
+    .por-link span, .mimos span { white-space: nowrap; }
+    @media (min-width: 600px) { .link-botoes { grid-template-columns: auto auto; justify-content: start; } }
   </style>
 </head>
 <body>
@@ -67,9 +78,17 @@
 
     <div id="painel-pessoal" hidden>
       <section class="painel">
+        <h2>Os 3 links</h2>
+        <p class="fala">Os 3 usam a mesma lista de fraldas. Aqui embaixo, em "Quem já preencheu", aparece por qual link cada pessoa veio.</p>
+        <ul class="links-do-cha" id="links-do-cha"></ul>
+      </section>
+      <section class="painel">
         <h2>Fraldas</h2>
+        <p class="fala">Só vocês veem estes números: no site não aparece quantas faltam.</p>
         <div class="contagem" id="contagem"></div>
         <p class="total" id="total"></p>
+        <p class="por-link" id="por-link"></p>
+        <p class="mimos" id="mimos"></p>
         <p class="nota-completa" id="nota-completa" hidden>A lista completou 💙 Quem preencher agora ganha os cartões do mesmo jeito e não precisa trazer fralda.</p>
       </section>
       <section class="painel">
@@ -86,7 +105,7 @@
       </section>
       <section class="painel" id="zerar">
         <h2>🧹 Zerar a lista</h2>
-        <p class="fala">Pode usar sempre que quiser testar: quem preencheu vai pra aba "Arquivo" da planilha (nada se perde), e as fraldas e as mensagens começam do zero. Antes de mandar o link de verdade, zere uma última vez.</p>
+        <p class="fala">Pode usar sempre que quiser testar: quem preencheu (pelos 3 links) vai pra aba "Arquivo" da planilha (nada se perde), e as fraldas e as mensagens começam do zero. Antes de mandar os links de verdade, zere uma última vez.</p>
         <button class="botao botao-perigo" id="limpar" type="button">🧹 Limpar o pessoal</button>
         <p class="ok" id="aviso-limpar" role="status"></p>
       </section>
@@ -103,9 +122,9 @@
 
   </main>
 
-  <script src="config.js?v=15"></script>
-  <script src="desenhos.js?v=15"></script>
-  <script src="lista-excel.js?v=15"></script>
-  <script src="pessoal.js?v=15"></script>
+  <script src="config.js?v=16"></script>
+  <script src="desenhos.js?v=16"></script>
+  <script src="lista-excel.js?v=16"></script>
+  <script src="pessoal.js?v=16"></script>
 </body>
 </html>

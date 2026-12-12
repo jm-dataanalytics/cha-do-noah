@@ -170,11 +170,14 @@
   fala.after(trilho);
 
   // o que já foi preenchido vira ✓; o próximo passo (o mimo é opcional, não conta) ganha o "toque aqui";
-  // com a lista das fraldas completa, o passo da fralda some (e os números andam)
+  // com a lista das fraldas completa, o passo da fralda some (e os números andam); quando o mimo some
+  // (o pix, ou a lista completa), o passo do mimo some junto
   const fralda = PASSOS.find((p) => p.id === "fralda");
+  const passoMimo = PASSOS.find((p) => p.id === "mimo");
   const ultimo = PASSOS[PASSOS.length - 1];
   function atualizar() {
     fralda.li.hidden = $("#escolha-fralda").classList.contains("lista-completa");
+    passoMimo.li.hidden = $(".mimo").hidden;
     const proximo = PASSOS.find((p) => !p.li.hidden && !p.opcional && p !== ultimo && !p.feito()) || ultimo;
     let n = 0;
     for (const p of PASSOS) {
@@ -193,5 +196,6 @@
   const observar = new MutationObserver(atualizar);
   observar.observe($("#escolha-fralda"), { attributes: true, attributeFilter: ["class"] });
   observar.observe($("#tamanhos"), { attributes: true, attributeFilter: ["class"], subtree: true });
+  observar.observe($(".mimo"), { attributes: true, attributeFilter: ["hidden"] });
   atualizar();
 })();
