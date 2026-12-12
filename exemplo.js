@@ -1,10 +1,13 @@
 // O EXEMPLO DE COMO PREENCHER (jm, 29/11/2026: "facilitar a identificação da onde as pessoas precisam clicar",
 // "tipo um cartão exemplo ao lado"). Um cartãozinho com o formulário de mentirinha e os lugares de tocar em
-// vermelho, numerados. No computador fica ao lado do formulário e acompanha a rolagem; no celular, logo antes dele.
+// vermelho, numerados. Ele só aparece no computador (1200px ou mais), ao lado do formulário, acompanhando a rolagem.
 // - O próximo passo a fazer ganha um "toque aqui 👇" (no computador, "clique aqui") e fica com o vermelho mais forte.
 // - Tocar num passo leva até o lugar de verdade, que pisca em vermelho com um balãozinho "É aqui!" em cima.
 // - O que a pessoa já preencheu vira um ✓ verdinho.
-// Não muda nada no formulário: só mostra o caminho. Os textos ficam em CHA.exemplo.
+// No celular e no tablet (jm, 12/12: "deixe a tela bem menos poluída") o cartão não aparece: ele repetia o formulário
+// inteiro antes do formulário de verdade. No lugar dele, os próprios campos ganham os números (1 a 4), que viram ✓
+// quando a pessoa preenche; o próximo fica pulsando de leve. No computador os números ficam também, iguais aos do
+// cartão. Não muda nada do que a pessoa preenche: só mostra o caminho. Os textos ficam em CHA.exemplo.
 (() => {
   const E = CHA.exemplo;
   const form = document.getElementById("form");
@@ -33,9 +36,15 @@
     }
     return linha;
   }
+  // o mimo que combina com a fralda do exemplo, juntinho dela (a pontinha embaixo do tamanho marcado)
   function mimo() {
+    const i = Math.max(0, CHA.fraldas.findIndex((f) => f.tamanho === E.tamanho));
+    const fralda = CHA.fraldas[i];
     const chip = criar("span", "exemplo-mimo");
-    chip.append(criar("span", "exemplo-mimo-presente", "🎁"), criar("span", "exemplo-mimo-texto", CHA.mimo.convite),
+    chip.style.setProperty("--seta", `${(((i + 0.5) / CHA.fraldas.length) * 100).toFixed(1)}%`);
+    // no cartãozinho vai curtinho: "+ 1 sabonete líquido infantil (se quiser)"
+    const texto = fralda && fralda.mimo ? `+ ${fralda.mimo.replace(/^(\d+) /, "$1\u00A0")}` : CHA.mimo.convite;
+    chip.append(criar("span", "exemplo-mimo-presente", "🎁"), criar("span", "exemplo-mimo-texto", `${texto} (se quiser)`),
       criar("span", "exemplo-mimo-marca"));
     return chip;
   }
@@ -45,37 +54,36 @@
   const PASSOS = [
     {
       id: "nome", rotulo: "Seu nome", mini: () => [entrada(E.nome)],
+      real: () => form.querySelector('label[for="nome"]'),
       alvo: () => $("#nome"),
       feito: () => ($("#nome").value.match(/\p{L}/gu) || []).length >= 2,
     },
     {
       id: "chamado", rotulo: `Como o ${CHA.bebe} vai te chamar`, mini: () => [chips(chamados.map(maiuscula), E.chamado, "rosa")],
+      real: () => $("#chamados").closest("fieldset").querySelector("legend"),
       alvo: () => form.querySelector('input[name="chamado"]:checked') || form.querySelector('input[name="chamado"]'),
       mostrar: () => $("#chamados"),
       feito: () => !!form.querySelector('input[name="chamado"]:checked'),
     },
     {
       id: "telefone", rotulo: "Seu WhatsApp", mini: () => [entrada(E.telefone)],
+      real: () => form.querySelector('label[for="telefone"]'),
       alvo: () => $("#telefone"),
       feito: () => !!telefoneValido($("#telefone").value),
     },
     {
       // o mesmo título da parte das fraldas no formulário (sem o emoji do fim), pra pessoa achar fácil
       id: "fralda", rotulo: CHA.convite.tituloAjudinha.replace(/[^\p{L}\p{N}]+$/u, ""),
-      mini: () => [chips(CHA.fraldas.map((f) => f.tamanho), E.tamanho, "azul"),
+      // (jm, 12/12) o mimo vai junto da fralda: no exemplo também, logo embaixo dos tamanhos
+      mini: () => [chips(CHA.fraldas.map((f) => f.tamanho), E.tamanho, "azul"), mimo(),
         criar("span", "exemplo-ou", "ou deixe a mamãe escolher, ou mande um pix")],
+      real: () => $("#titulo-ajudinha"),
       alvo: () => $("#escolha-fralda"),
       // o "É aqui!" fica embaixo dos tamanhos, apontando pra cima (em cima deles está o texto do Noah, que no PC
       // vai até a ponta e ficaria coberto); embaixo só tem a linha do "ou"
       aqui: () => ($("#tamanhos").hidden ? $("#escolha-fralda") : $("#tamanhos")),
       aquiEmbaixo: true,
       feito: () => !!form.querySelector('input[name="tamanho"]:checked'),
-    },
-    {
-      id: "mimo", rotulo: "Um mimo, se quiser", opcional: true, mini: () => [mimo()],
-      alvo: () => $("#mimo"),
-      mostrar: () => $(".mimo .chip"),
-      feito: () => $("#mimo").checked,
     },
     {
       id: "botao", rotulo: "Pra terminar", mini: () => [criar("span", "exemplo-botao", textoBotao)],
@@ -135,7 +143,7 @@
     mostrarAqui((p.aqui && p.aqui()) || ver, p.aquiEmbaixo);
   }
 
-  // o cartãozinho (no celular entra logo depois da fala do Noah; no computador o CSS põe ao lado do formulário)
+  // o cartãozinho (o CSS põe ao lado do formulário no computador e esconde no celular e no tablet)
   const trilho = criar("div", "exemplo-trilho");
   const cartao = criar("aside", "exemplo");
   cartao.id = "exemplo";
@@ -169,16 +177,13 @@
   trilho.append(cartao);
   fala.after(trilho);
 
-  // o que já foi preenchido vira ✓; o próximo passo (o mimo é opcional, não conta) ganha o "toque aqui";
-  // com a lista das fraldas completa, o passo da fralda some (e os números andam); quando o mimo some
-  // (o pix, ou a lista completa), o passo do mimo some junto
+  // o que já foi preenchido vira ✓; o próximo passo ganha o "toque aqui" no cartão e fica pulsando no formulário;
+  // com a lista das fraldas completa, o passo da fralda some (e os números andam)
   const fralda = PASSOS.find((p) => p.id === "fralda");
-  const passoMimo = PASSOS.find((p) => p.id === "mimo");
   const ultimo = PASSOS[PASSOS.length - 1];
   function atualizar() {
     fralda.li.hidden = $("#escolha-fralda").classList.contains("lista-completa");
-    passoMimo.li.hidden = $(".mimo").hidden;
-    const proximo = PASSOS.find((p) => !p.li.hidden && !p.opcional && p !== ultimo && !p.feito()) || ultimo;
+    const proximo = PASSOS.find((p) => !p.li.hidden && p !== ultimo && !p.feito()) || ultimo;
     let n = 0;
     for (const p of PASSOS) {
       const feito = p.feito();
@@ -187,6 +192,13 @@
       if (!p.li.hidden) n += 1;
       p.botao.setAttribute("aria-label",
         `Passo ${n}: ${p.rotulo}${feito ? " (feito)" : p === proximo ? " (o próximo)" : ""}. ${comVerbo("Toque")} pra ir até lá.`);
+      // o mesmo número no campo de verdade (o botão do fim não ganha número)
+      const real = p.real && p.real();
+      if (!real) continue;
+      real.classList.toggle("passo", !p.li.hidden);
+      real.dataset.passo = n;
+      real.classList.toggle("passo-feito", feito);
+      real.classList.toggle("passo-proximo", p === proximo);
     }
   }
   form.addEventListener("input", atualizar);
@@ -196,6 +208,5 @@
   const observar = new MutationObserver(atualizar);
   observar.observe($("#escolha-fralda"), { attributes: true, attributeFilter: ["class"] });
   observar.observe($("#tamanhos"), { attributes: true, attributeFilter: ["class"], subtree: true });
-  observar.observe($(".mimo"), { attributes: true, attributeFilter: ["hidden"] });
   atualizar();
 })();

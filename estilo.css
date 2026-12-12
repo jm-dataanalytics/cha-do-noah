@@ -202,6 +202,25 @@ h1 {
   outline-offset: 2px;
 }
 
+/* o aviso da portaria (o QR code), embaixo do botão do mapa: um bilhetinho branco, pra não passar batido */
+.onde-portaria {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  color: var(--azul-escuro);
+  background: rgba(255, 255, 255, 0.78);
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(36, 57, 92, 0.06);
+}
+
+.onde-portaria-icone { flex: none; }
+
 /* ---------- formulário, com os bichinhos espiando por cima ---------- */
 
 .painel-espiado {
@@ -295,7 +314,6 @@ h1 {
   color: var(--texto);
 }
 
-.fala-mamae { margin: 6px 0 10px; }
 
 /* "ou" entre os 3 jeitos de ajudar (o tamanho, a mamãe escolhe, o pix): deixa claro que é um ou outro */
 .ou {
@@ -334,6 +352,42 @@ h1 {
   padding: 0;
   font-weight: 800;
   color: var(--azul-escuro);
+}
+
+/* os passos do formulário (jm, 12/12: a tela bem menos poluída): no lugar do cartão de exemplo no celular, o próprio
+   campo ganha o número (1 a 4). O próximo a fazer fica azul pulsando de leve; o que já foi feito vira ✓ verdinho. */
+.passo::before {
+  content: attr(data-passo);
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+  vertical-align: 1px;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 0.82rem;
+  line-height: 1;
+  color: var(--azul-forte);
+  background: var(--azul-claro);
+  border-radius: 50%;
+}
+
+.passo.passo-proximo::before {
+  color: #fff;
+  background: var(--azul);
+  animation: passo-pulsa 1.8s ease-out infinite;
+}
+
+.passo.passo-feito::before {
+  content: "✓";
+  color: #fff;
+  background: var(--verde-feito);
+}
+
+@keyframes passo-pulsa {
+  0% { box-shadow: 0 0 0 0 rgba(79, 134, 198, 0.5); }
+  70%, 100% { box-shadow: 0 0 0 9px rgba(79, 134, 198, 0); }
 }
 
 input[type="text"],
@@ -376,11 +430,12 @@ input[type="tel"]:focus {
 
 .escolha legend.rotulo { margin: 0 0 10px; }
 
+/* os tamanhos numa fileira só, um do lado do outro (sem o RN são 5) */
 .tamanhos {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px 10px;
-  padding-top: 6px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
 }
 
 .chamados {
@@ -437,33 +492,24 @@ input[type="tel"]:focus {
 
 .tamanho:active .chip { transform: scale(0.97); }
 
+.tamanhos .chip {
+  min-height: 66px;
+  padding: 9px 2px 8px;
+}
+
 .tamanho-letra {
   font-family: "Fredoka", "Nunito", sans-serif;
   font-weight: 700;
-  font-size: 1.65rem;
+  font-size: 1.5rem;
   line-height: 1;
   color: var(--azul-escuro);
 }
 
 .tamanho-nome {
-  font-size: 0.8rem;
+  font-size: clamp(0.66rem, 3vw, 0.78rem);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.15;
   color: var(--suave);
-}
-
-.selo {
-  position: absolute;
-  top: -10px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 2px 8px;
-  white-space: nowrap;
-  font-size: 0.68rem;
-  font-weight: 800;
-  color: #7a5a00;
-  background: #ffefc2;
-  border-radius: 999px;
 }
 
 .tamanho input:checked + .chip {
@@ -483,10 +529,7 @@ input[type="tel"]:focus {
   opacity: 0.6;
 }
 
-.tamanho.completo .selo {
-  color: var(--suave);
-  background: #e6edf5;
-}
+.tamanho.completo .tamanho-nome { font-size: 0.66rem; }
 
 /* "Uma Fraldinha para o Noah" (antes "Uma ajudinha do Noah"): título e falas centralizados, como um bilhetinho */
 .titulo-ajudinha {
@@ -494,7 +537,7 @@ input[type="tel"]:focus {
   margin-bottom: 8px !important;
   font-family: "Fredoka", "Nunito", sans-serif;
   font-weight: 600;
-  font-size: 1.3rem;
+  font-size: min(1.3rem, 5vw); /* com o número do passo, cabe numa linha só no celular */
   text-align: center;
   color: var(--azul-forte);
 }
@@ -517,6 +560,13 @@ input[type="tel"]:focus {
   padding: 14px 12px 12px;
   background: var(--azul-marcado);
   border-color: transparent;
+}
+
+.explica-mamae {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--texto);
+  text-wrap: balance;
 }
 
 .pedido-mamae {
@@ -847,21 +897,42 @@ input[type="tel"]:focus {
   50% { transform: translateY(-6px) rotate(6deg); }
 }
 
-/* mimo (opcional) */
-.mimo { margin-top: 14px; }
+/* mimo (opcional), juntinho da fralda (jm, 12/12): logo embaixo dos tamanhos, com a pontinha em cima apontando pro
+   tamanho escolhido (o app.js põe a posição em --seta); embaixo da caixinha da mamãe, a pontinha fica no meio */
+.mimo {
+  --seta: 50%;
+  margin-top: 12px;
+}
 
 .mimo .chip {
   flex-direction: row;
   justify-content: flex-start;
-  gap: 12px;
+  gap: 10px;
   min-height: 0;
-  padding: 10px 14px 10px 10px;
+  padding: 10px 12px 10px 10px;
   text-align: left;
 }
 
+.mimo .chip::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: var(--seta);
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  border: solid var(--borda);
+  border-width: 2px 0 0 2px;
+  border-radius: 3px 0 0 0;
+  transform: translateX(-50%) rotate(45deg);
+  transition: border-color 0.15s;
+}
+
+.mimo input:checked + .chip::before { border-color: var(--rosa-borda); }
+
 .mimo-presente {
   flex: none;
-  width: 52px;
+  width: 40px;
 }
 
 .mimo-presente svg {
@@ -878,10 +949,14 @@ input[type="tel"]:focus {
   gap: 2px;
 }
 
-.mimo-textos strong { color: var(--azul-escuro); }
+.mimo-textos strong {
+  line-height: 1.3;
+  color: var(--azul-escuro);
+  text-wrap: balance;
+}
 
 .mimo-textos small {
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   color: var(--suave);
 }
 
@@ -992,9 +1067,10 @@ input[type="tel"]:focus {
 
 /* ---------- o exemplo de como preencher (29/11) ---------- */
 /* um cartãozinho com o formulário de mentirinha: os lugares de tocar ficam em vermelho, numerados.
-   No celular fica logo antes do formulário; no computador (1200px ou mais), ao lado dele, acompanhando a rolagem. */
+   Só no computador (1200px ou mais), ao lado do formulário, acompanhando a rolagem. No celular e no tablet ele não
+   aparece (jm, 12/12: "deixe a tela bem menos poluída"): os próprios campos têm os números (o .passo, lá em cima). */
 
-.exemplo-trilho { margin: 24px 0 4px; }
+.exemplo-trilho { display: none; }
 
 .exemplo {
   position: relative;
@@ -1218,9 +1294,12 @@ input[type="tel"]:focus {
 }
 
 .exemplo-mimo {
+  --seta: 50%;
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-top: 3px;
   padding: 6px 8px;
   font-size: 0.82rem;
   font-weight: 800;
@@ -1229,6 +1308,21 @@ input[type="tel"]:focus {
   background: #fbfdff;
   border: 1.5px solid var(--borda);
   border-radius: 10px;
+}
+
+/* a pontinha do mimo, embaixo do tamanho marcado (igual no formulário) */
+.exemplo-mimo::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: var(--seta);
+  width: 9px;
+  height: 9px;
+  background: #fbfdff;
+  border: solid var(--borda);
+  border-width: 1.5px 0 0 1.5px;
+  border-radius: 2px 0 0 0;
+  transform: translateX(-50%) rotate(45deg);
 }
 
 .exemplo-mimo-presente { font-size: 1.1rem; line-height: 1; }
@@ -1330,6 +1424,7 @@ input[type="tel"]:focus {
 /* no computador: ao lado do formulário (na sobra da esquerda), acompanhando a rolagem */
 @media (min-width: 1200px) {
   .exemplo-trilho {
+    display: block;
     position: absolute;
     top: 0;
     bottom: 0;
@@ -1723,6 +1818,10 @@ input[type="tel"]:focus {
 @media (min-width: 600px) and (max-width: 767px) {
   .painel-espiado { margin-top: 162px; }
   .ursinho-pousando { width: 132px; }
+}
+
+@media (max-width: 339px) {
+  .tamanho-nome { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

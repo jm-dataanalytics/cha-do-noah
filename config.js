@@ -20,19 +20,22 @@ const CHA = {
     "Bairro Glória – Macaé/RJ",
     "CEP: 27933-270",
   ],
+  // o aviso da portaria (jm, 12/12, do jeito que ele escreveu): só no convite (o link que tem o endereço).
+  // Aparece embaixo do endereço, no lembrete e no WhatsApp.
+  portaria: "Na semana do meu chá você receberá um QR code que deverá apresentar na portaria.",
   observacao: "", // um aviso a mais, se quiser
 
   // o que cada pessoa leva (igual à lista de papel)
   levar: "1 pacote de fraldas descartáveis",
 
-  // As 50 fraldas, na proporção que vocês querem. Com a planilha ligada, o site vai mostrando só
-  // os tamanhos que ainda faltam (o que completar fica apagado). Quando as 50 completam, o site para de
+  // As 48 fraldas, na proporção que vocês querem. Com a planilha ligada, o site vai mostrando só
+  // os tamanhos que ainda faltam (o que completar fica apagado). Quando as 48 completam, o site para de
   // pedir fralda e agradece. Pra abrir mais, é só aumentar os números aqui.
   // O número que falta de cada tamanho NÃO aparece no site (jm, 12/12: "só eu mesmo ver tá bom"): só na página do pessoal.
-  // "mimo" = o presentinho que combina com cada fralda (jm, 12/12): quem marcar "Também quero levar um mimo"
-  // leva este item junto com a fralda.
+  // "mimo" = o presentinho que combina com cada fralda (jm, 12/12): aparece logo embaixo da fralda escolhida
+  // ("Também quero levar ..."), e quem marcar leva este item junto com a fralda.
+  // (jm, 12/12: "remova a fralda RN"; era { tamanho: "RN", nome: "Recém-nascido", pacotes: 2, mimo: "1 pomada para assaduras" })
   fraldas: [
-    { tamanho: "RN", nome: "Recém-nascido", pacotes: 2, mimo: "1 pomada para assaduras" },
     { tamanho: "P", nome: "Pequena", pacotes: 5, mimo: "1 pacote de lenços umedecidos" },
     { tamanho: "M", nome: "Média", pacotes: 15, mimo: "1 sabonete líquido infantil" },
     { tamanho: "G", nome: "Grande", pacotes: 15, mimo: "1 pomada para assaduras" },
@@ -77,15 +80,16 @@ const CHA = {
     tamanho: "M",
   },
 
-  // O mimo é opcional e combina com a fralda (o "mimo" de cada tamanho, lá em cima). Quem marcar ganha um
-  // recadinho especial no lembrete, de acordo com o mimo. Quem escolhe o pix não vê o mimo (o pix já é o presente).
-  // {mimo} vira o item ("1 pomada para assaduras") e {tamanho} vira o tamanho da fralda.
+  // O mimo é opcional e combina com a fralda (o "mimo" de cada tamanho, lá em cima). Ele só aparece depois que a
+  // pessoa escolhe a fralda (ou deixa a mamãe escolher), juntinho dela (jm, 12/12: "coloque o mimo junto à fralda
+  // mais juntinho"). Quem marcar ganha um recadinho especial no lembrete, de acordo com o mimo. Quem escolhe o pix
+  // não vê o mimo (o pix já é o presente). {mimo} vira o item ("1 pomada para assaduras") e {tamanho}, o tamanho.
   mimo: {
     convite: "Também quero levar um mimo",
     conviteItem: "Também quero levar {mimo}",
-    explicacao: "Cada fraldinha tem um mimo que combina com ela. É opcional: do jeitinho do seu coração.",
-    explicacaoItem: "É o mimo que combina com a fralda {tamanho}. É opcional: do jeitinho do seu coração.",
-    explicacaoMamae: "Ele combina com a fralda que a mamãe escolher. É opcional: do jeitinho do seu coração.",
+    // (o   é um espaço que não quebra: "É opcional, tá?" fica sempre junto na mesma linha)
+    explicacaoItem: "Combina com a fralda {tamanho}. É opcional, tá?",
+    explicacaoMamae: "Combina com a fralda que a mamãe escolher. É opcional, tá?",
     recadinhos: {
       "1 pomada para assaduras": [
         "Pomada pra assadura? Meu bumbum agradece de coração, e olha que ele nem chegou ainda!",

@@ -318,6 +318,8 @@ const CARTOES = (() => {
       const [lugar, rua, ...resto] = [].concat(CHA.local || []).filter(Boolean);
       if (rua) itens.push({ icone: "local", forte: lugar, texto: [rua, resto.join(" · ")].filter(Boolean) });
       else if (lugar) itens.push({ icone: "local", texto: [lugar] });
+      // o aviso da portaria (jm, 12/12): o QR code que a pessoa vai receber na semana do chá
+      if (CHA.portaria) itens.push({ icone: "qr", texto: [CHA.portaria] });
     } else if (!d.pix) {
       // papai e mamãe: a fralda (ou o abraço) é pra entregar pra eles, sem data marcada
       itens.push({ icone: "coracao", texto: [LINK.entregar] });

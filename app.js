@@ -65,20 +65,6 @@ function fraldaPara(telefone) {
   return vagas[numeroDoTexto(`fralda|${telefone}`) % vagas.length];
 }
 
-// sem a planilha: os tamanhos de que vocês mais precisam ganham o selinho
-function maisPedidos() {
-  const maior = Math.max(...CHA.fraldas.map((f) => f.pacotes));
-  return new Set(CHA.fraldas.filter((f) => f.pacotes === maior).map((f) => f.tamanho));
-}
-
-// com a planilha: os que mais estão faltando, na proporção
-function maisPrecisam(s) {
-  const metas = Object.fromEntries(CHA.fraldas.map((f) => [f.tamanho, f.pacotes]));
-  const parte = (t) => (s.faltam[t] || 0) / metas[t];
-  const maior = Math.max(0, ...s.livres.map(parte));
-  return new Set(maior > 0 ? s.livres.filter((t) => parte(t) === maior) : []);
-}
-
 // como o Noah chama a pessoa: "titia Ana", "titio Carlos"
 function comoONoahChama(chamado, nome) {
   return chamado ? `${chamado} ${nome}` : nome;
@@ -174,6 +160,7 @@ function textoDoWhatsApp(d, link) {
     linhas.push("", `📅 ${d.dataExtenso}`);
     if (CHA.horario) linhas.push(`⏰ ${CHA.horario}`);
     if (enderecoNumaLinha()) linhas.push(`📍 ${enderecoNumaLinha()}`);
+    if (CHA.portaria) linhas.push(`📲 ${CHA.portaria}`);
     if (CHA.observacao) linhas.push("", CHA.observacao);
   }
   linhas.push("", `Seus cartões: ${link}`);
@@ -224,6 +211,7 @@ const PLANILHA = (() => {
   const campoNome = $("#nome");
   const campoTelefone = $("#telefone");
   const campoMimo = $("#mimo");
+  const caixaMimo = $(".mimo"); // o mimo inteiro (muda de lugar: embaixo dos tamanhos ou da caixinha da mamãe)
   const aviso = $("#aviso");
   const botaoGerar = $("#gerar");
   const resultado = $("#resultado");
@@ -270,12 +258,18 @@ const PLANILHA = (() => {
     mapa.target = "_blank";
     mapa.rel = "noopener";
     onde.append(texto, mapa);
+    // o aviso da portaria (o QR code), embaixo do botão do mapa
+    if (CHA.portaria) {
+      const portaria = criar("p", "onde-portaria");
+      portaria.append(criar("span", "onde-portaria-icone", "📲"), criar("span", "", CHA.portaria));
+      onde.append(portaria);
+    }
     onde.hidden = false;
   }
   $("#bebe").innerHTML = DESENHOS.paraSvg(DESENHOS.bebe, `Desenho do ${CHA.bebe}`);
   $("#convite-oi").textContent = CHA.convite.oi;
   $("#convite-barriguinha").textContent = CHA.convite.barriguinha;
-  $("#titulo-ajudinha").textContent = CHA.convite.tituloAjudinha;
+  $("#titulo-ajudinha").textContent = semOrfao(CHA.convite.tituloAjudinha);
   $("#convite-ajudinha").textContent = CHA.convite.ajudinha;
   $("#convite-mamae").textContent = CHA.convite.mamaeEscolhe;
   $("#pedido-mamae").textContent = CHA.convite.pedidoMamae;
@@ -285,7 +279,6 @@ const PLANILHA = (() => {
   $("#pix-fala").textContent = CHA.pix.fala;
   $("#pix-obrigado").textContent = CHA.pix.obrigado;
   $("#mimo-convite").textContent = CHA.mimo.convite;
-  $("#mimo-explicacao").textContent = CHA.mimo.explicacao;
   $("#mimo-presente").innerHTML = DESENHOS.paraSvg(DESENHOS.presente);
   $("#privacidade").textContent = PLANILHA.ligada
     ? `🔒 Seu nome e seu WhatsApp vão só pros pais do ${CHA.bebe}.`
@@ -543,18 +536,18 @@ const PLANILHA = (() => {
     radio.name = "tamanho";
     radio.value = f.tamanho;
     const chip = criar("span", "chip");
-    const selo = criar("span", "selo");
-    chip.append(criar("span", "tamanho-letra", f.tamanho), criar("span", "tamanho-nome", f.nome), selo);
+    const nome = criar("span", "tamanho-nome", f.nome);
+    chip.append(criar("span", "tamanho-letra", f.tamanho), nome);
     opcao.append(radio, chip);
     $("#tamanhos").append(opcao);
-    tamanhos.push({ tamanho: f.tamanho, opcao, radio, selo });
+    tamanhos.push({ fralda: f, opcao, radio, nome });
   }
   // a lista inteira completou: no lugar dos tamanhos, o Noah agradece e diz que não precisa trazer nada
   let listaCompleta = false;
   function mostrarListaCompleta(sim) {
     listaCompleta = sim;
     $("#escolha-fralda").classList.toggle("lista-completa", sim);
-    $("#titulo-ajudinha").textContent = sim ? CHA.convite.tituloCompleta : CHA.convite.tituloAjudinha;
+    $("#titulo-ajudinha").textContent = semOrfao(sim ? CHA.convite.tituloCompleta : CHA.convite.tituloAjudinha);
     $("#convite-ajudinha").textContent = sim ? CHA.convite.completa : CHA.convite.ajudinha;
     $("#tamanhos").hidden = sim;
     $("#convite-mamae").hidden = sim;
@@ -565,18 +558,21 @@ const PLANILHA = (() => {
     mostrarPix();
   }
 
+  // (jm, 12/12: "deixe a tela bem menos poluída"): sem os selinhos de "mais pedido". O tamanho que completou fica
+  // apagadinho e diz "completo" no lugar do nome. Quantas faltam de cada tamanho não aparece aqui (jm, 12/12:
+  // "só eu mesmo ver tá bom"): só no pessoal.html.
   function pintarTamanhos(s) {
     mostrarListaCompleta(!!(s && s.cheia));
-    const destaque = s ? maisPrecisam(s) : maisPedidos();
     for (const t of tamanhos) {
-      const completo = !!s && s.livres.indexOf(t.tamanho) < 0;
+      const completo = !!s && s.livres.indexOf(t.fralda.tamanho) < 0;
       t.radio.disabled = completo;
       if (completo && t.radio.checked) t.radio.checked = false;
       t.opcao.classList.toggle("completo", completo);
-      t.selo.textContent = completo ? "completo 💙" : destaque.has(t.tamanho) ? (s ? "precisa mais" : "mais pedido") : "";
-      t.selo.hidden = !t.selo.textContent;
-      // quantas faltam de cada tamanho não aparece aqui (jm, 12/12: "só eu mesmo ver tá bom"): só no pessoal.html
+      t.nome.textContent = completo ? "completo 💙" : t.fralda.nome;
     }
+    // (pros testes saberem que a planilha já respondeu)
+    $("#tamanhos").dataset.planilha = s ? "lida" : "";
+    mostrarPix();
   }
   pintarTamanhos(null);
   if (PLANILHA.ligada) PLANILHA.situacao().then((s) => s && pintarTamanhos(s));
@@ -591,20 +587,38 @@ const PLANILHA = (() => {
     atualizarMimo(marcado ? marcado.value : "");
   }
 
-  // o mimo combina com a fralda (jm, 12/12): com o tamanho escolhido, vira o item dele ("Também quero levar
-  // 1 pomada para assaduras"); com a mamãe escolhendo, combina com o que ela escolher. Quem escolhe o pix (ou chega
-  // com a lista completa) não vê o mimo.
+  // o mimo combina com a fralda (jm, 12/12) e fica juntinho dela ("coloque o mimo junto à fralda mais juntinho"):
+  // só aparece depois da escolha. Com um tamanho, fica logo embaixo dos tamanhos, com a pontinha apontando pro
+  // escolhido ("Também quero levar 1 pomada para assaduras"); com a mamãe escolhendo, embaixo da caixinha dela.
+  // Sem escolha, com o pix ou com a lista completa, não aparece.
   function atualizarMimo(valor) {
-    const semMimo = listaCompleta || valor === "pix";
-    $(".mimo").hidden = semMimo;
-    if (semMimo) campoMimo.checked = false;
     const fralda = fraldaDoTamanho(valor);
-    const item = fralda && fralda.mimo;
+    const mostrar = !listaCompleta && (!!fralda || valor === "*");
+    caixaMimo.hidden = !mostrar;
+    if (!mostrar) {
+      campoMimo.checked = false;
+      return;
+    }
+    // (o "1" fica grudado no nome do mimo: "1 sabonete" nunca quebra no meio)
+    const item = fralda && fralda.mimo && fralda.mimo.replace(/^(\d+) /, "$1\u00A0");
     $("#mimo-convite").textContent = item ? CHA.mimo.conviteItem.replace("{mimo}", item) : CHA.mimo.convite;
     $("#mimo-explicacao").textContent = item
       ? CHA.mimo.explicacaoItem.replace("{tamanho}", fralda.tamanho)
-      : valor === "*" ? CHA.mimo.explicacaoMamae : CHA.mimo.explicacao;
+      : CHA.mimo.explicacaoMamae;
+    const depois = fralda ? $("#tamanhos") : $(".mamae-escolhe");
+    if (depois.nextElementSibling !== caixaMimo) depois.after(caixaMimo);
+    caixaMimo.classList.toggle("da-mamae", !fralda);
+    apontarMimo();
   }
+  // a pontinha do mimo fica embaixo do tamanho escolhido (na caixinha da mamãe, no meio)
+  function apontarMimo() {
+    const marcado = form.querySelector("#tamanhos input:checked");
+    if (caixaMimo.hidden || !marcado) return caixaMimo.style.removeProperty("--seta");
+    const r = marcado.nextElementSibling.getBoundingClientRect();
+    const m = caixaMimo.getBoundingClientRect();
+    caixaMimo.style.setProperty("--seta", `${Math.round(r.left + r.width / 2 - m.left)}px`);
+  }
+  window.addEventListener("resize", apontarMimo);
   $("#escolha-fralda").addEventListener("change", mostrarPix);
 
   // quem já preencheu neste aparelho encontra tudo de volta

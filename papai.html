@@ -10,19 +10,19 @@
   <meta property="og:title" content="Um recadinho do Noah 💙">
   <meta property="og:description" content="Oi, titia! Oi, titio! Escolha uma fraldinha pro Noah e ganhe um recado dele só pra você.">
   <meta property="og:url" content="https://jm-dataanalytics.github.io/cha-do-noah/papai.html">
-  <meta property="og:image" content="https://jm-dataanalytics.github.io/cha-do-noah/img/previa-recadinho.png?v=16">
+  <meta property="og:image" content="https://jm-dataanalytics.github.io/cha-do-noah/img/previa-recadinho.png?v=17">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="theme-color" content="#D3E8FA">
   <link rel="icon" href="img/icone.svg" type="image/svg+xml">
   <link rel="icon" href="img/noah.ico" sizes="any">
   <link rel="apple-touch-icon" href="img/icone-180.png">
-  <link rel="manifest" href="manifest.webmanifest?v=16">
+  <link rel="manifest" href="manifest.webmanifest?v=17">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
   <!-- o ?v= muda a cada versão: assim o navegador nunca mistura arquivo novo com velho -->
-  <link rel="stylesheet" href="estilo.css?v=16">
+  <link rel="stylesheet" href="estilo.css?v=17">
 </head>
 <body>
   <div class="ceu" aria-hidden="true">
@@ -72,11 +72,22 @@
             <legend class="rotulo titulo-ajudinha" id="titulo-ajudinha">Uma Fraldinha para o Noah 💙</legend>
             <p class="fala" id="convite-ajudinha"></p>
             <div class="tamanhos" id="tamanhos"></div>
+            <!-- o mimo que combina com a fralda: só aparece depois da escolha, juntinho dela (embaixo dos tamanhos
+                 ou da caixinha da mamãe; o app.js muda ele de lugar) -->
+            <label class="mimo" hidden>
+              <input type="checkbox" id="mimo">
+              <span class="chip">
+                <span class="mimo-presente" id="mimo-presente" aria-hidden="true"></span>
+                <span class="mimo-textos"><strong id="mimo-convite">Também quero levar um mimo</strong><small id="mimo-explicacao"></small></span>
+                <span class="mimo-marca" aria-hidden="true"></span>
+              </span>
+            </label>
             <p class="ou" aria-hidden="true"><span>ou</span></p>
-            <p class="fala fala-mamae" id="convite-mamae"></p>
             <label class="tamanho mamae-escolhe">
               <input type="radio" name="tamanho" value="*">
+              <!-- a fala do Noah ("E se vocês deixarem…") fica dentro da caixinha, junto do pedido e do botão -->
               <span class="chip">
+                <span class="explica-mamae" id="convite-mamae"></span>
                 <span class="pedido-mamae" id="pedido-mamae"></span>
                 <span class="botao-mamae" id="botao-mamae"></span>
               </span>
@@ -94,15 +105,6 @@
               <div class="pix-caixa" data-pix></div>
             </div>
           </fieldset>
-
-          <label class="mimo">
-            <input type="checkbox" id="mimo">
-            <span class="chip">
-              <span class="mimo-presente" id="mimo-presente" aria-hidden="true"></span>
-              <span class="mimo-textos"><strong id="mimo-convite">Também quero levar um mimo</strong><small id="mimo-explicacao"></small></span>
-              <span class="mimo-marca" aria-hidden="true"></span>
-            </span>
-          </label>
 
           <p class="aviso" id="aviso" role="alert"></p>
           <button class="botao botao-principal" id="gerar" type="submit">Fazer meus cartões 💙</button>
@@ -167,11 +169,11 @@
     <p class="rodape-texto">Feito com muito amor pro Noah <span class="rodape-coracao">♥</span></p>
   </footer>
 
-  <script src="config.js?v=16"></script>
-  <script src="nomes.js?v=16"></script>
-  <script src="desenhos.js?v=16"></script>
-  <script src="cartoes.js?v=16"></script>
-  <script src="app.js?v=16"></script>
-  <script src="exemplo.js?v=16"></script>
+  <script src="config.js?v=17"></script>
+  <script src="nomes.js?v=17"></script>
+  <script src="desenhos.js?v=17"></script>
+  <script src="cartoes.js?v=17"></script>
+  <script src="app.js?v=17"></script>
+  <script src="exemplo.js?v=17"></script>
 </body>
 </html>

@@ -260,6 +260,18 @@ const DESENHOS = (() => {
         { d: circulo(20, 15, 5.5), fill: "#FFFFFF" },
       ],
     },
+    // o QR code da portaria (jm, 12/12): os 3 quadradinhos dos cantos e uns pontinhos
+    qr: {
+      largura: 40,
+      altura: 40,
+      pecas: [
+        { d: arredondado(4, 4, 32, 32, 7), fill: AZUL },
+        { d: arredondado(7.5, 7.5, 25, 25, 4), fill: "#FFFFFF" },
+        { d: `${arredondado(10, 10, 8, 8, 1.6)}${arredondado(22, 10, 8, 8, 1.6)}${arredondado(10, 22, 8, 8, 1.6)}`, fill: AZUL_ESCURO },
+        { d: `${arredondado(12.6, 12.6, 2.8, 2.8, 0.6)}${arredondado(24.6, 12.6, 2.8, 2.8, 0.6)}${arredondado(12.6, 24.6, 2.8, 2.8, 0.6)}`, fill: "#FFFFFF" },
+        { d: `${arredondado(22, 22, 3.4, 3.4, 0.7)}${arredondado(26.6, 26.6, 3.4, 3.4, 0.7)}${arredondado(22, 26.6, 3.4, 3.4, 0.7)}`, fill: AZUL_ESCURO },
+      ],
+    },
   };
 
   function atributos(p) {
