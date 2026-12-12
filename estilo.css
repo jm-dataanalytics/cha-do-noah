@@ -82,7 +82,7 @@ body {
 .brilho-2 { top: 120px; right: 16%; width: 14px; fill: #fff; animation-delay: -1s; }
 /* (em 262px: mais embaixo, no celular, ficava grudado no fim do endereço) */
 .brilho-3 { top: 262px; right: 9%; width: 12px; animation-delay: -2s; }
-/* no celular, a data com o horário (12/12) chega até ele e parecia parte do "15h00": lá ele sai */
+/* no celular, a data com o horário (12/12) chega até ele e parecia parte do "15h": lá ele sai */
 @media (max-width: 599px) { .brilho-3 { display: none; } }
 
 @keyframes flutuar {

@@ -18,16 +18,16 @@ O botão **"Mandar os cartões para o WhatsApp"** manda as 2 fotos (no celular, 
 
 Com a planilha do Google ligada (`CHA.planilha` no `config.js`):
 
-- as **100 mensagens** nunca se repetem;
-- as fraldas seguem a **proporção das 50**: o tamanho que completa fica apagado, e "a mamãe escolhe" pega o que mais está faltando;
-- quando **as 50 completam**, o site para de pedir fralda: o Noah agradece, diz que a pessoa não precisa trazer nada, e ela ganha os cartões do mesmo jeito;
+- as **96 mensagens** nunca se repetem;
+- as fraldas seguem a **proporção das 48**: o tamanho que completa fica apagado, e "a mamãe escolhe" pega o que mais está faltando;
+- quando **as 48 completam**, o site para de pedir fralda: o Noah agradece, diz que a pessoa não precisa trazer nada, e ela ganha os cartões do mesmo jeito;
 - a página **`pessoal.html`** (com senha) mostra quem preencheu, a contagem e as mensagens usadas, baixa **a lista em Excel** (pronta pra imprimir) e tem o botão **Limpar o pessoal**.
 
 Sem a planilha, o site funciona sozinho, mas não conta as fraldas nem garante mensagem única.
 
 ## Mudar alguma coisa
 
-Tudo fica em **`config.js`**: data, horário, endereço, fraldas, as falas do Noah, as 100 mensagens e os recadinhos do mimo.
+Tudo fica em **`config.js`**: data, horário, endereço, fraldas, as falas do Noah, as 96 mensagens e os recadinhos do mimo.
 
 ## Arquivos
 

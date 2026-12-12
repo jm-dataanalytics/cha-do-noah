@@ -1,5 +1,5 @@
 // Página do jm: os 3 links (convite, papai e mamãe), quem já preencheu (com o "Tirar" de cada pessoa e o
-// "Atualizar"), a lista em Excel, a contagem das fraldas, o link do sorteio, as 100 mensagens e o botão de limpar.
+// "Atualizar"), a lista em Excel, a contagem das fraldas, o link do sorteio, as mensagens e o botão de limpar.
 // Tudo com a senha, que é conferida na planilha (o site não sabe a senha).
 (() => {
   const $ = (seletor) => document.querySelector(seletor);
@@ -70,7 +70,7 @@
     $("#links-do-cha").append(item);
   }
 
-  // as 100 mensagens (sempre aparecem; com a planilha, mostra quem ganhou cada uma)
+  // as mensagens (sempre aparecem; com a planilha, mostra quem ganhou cada uma)
   function mostrarMensagens(quemGanhou) {
     const lista = $("#mensagens");
     lista.replaceChildren();

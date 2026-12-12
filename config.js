@@ -11,7 +11,7 @@ const CHA = {
   data: "2027-01-16",
 
   // o que ficar vazio ("") não aparece no lembrete
-  horario: "15h00", // jm, 12/12: "o HORARIO é 15h00". Vai junto com a data (página, cartões e WhatsApp), só no convite
+  horario: "15h", // jm, 12/12: "Coloca 15h... Não coloca 15h00". Vai junto com a data (página, cartões e WhatsApp), só no convite
   // onde é o chá (jm, 12/12), do jeito que ele escreveu: aparece no convite (com o botão do mapa), no lembrete
   // e no WhatsApp. Só no link do convite: os links do papai e da mamãe não mostram o endereço.
   local: [
@@ -128,7 +128,8 @@ const CHA = {
     valor: "Qualquer valor, a partir de R$ 5",
     pedido: "Não deu tempo de comprar a fraldinha? 🥹",
     botao: "Prefiro mandar um pix 💙",
-    fala: "Sem problema nenhum! Pode mandar um pix de qualquer valor, a partir de R$ 5, que o papai e a mamãe compram as fraldinhas pra mim. E o meu papai preparou um presentinho de volta: uma aulinha curtinha em PDF, pra você escolher depois do pix. 🤓",
+    // (jm, 12/12: tirou "de qualquer valor, a partir de R$ 5" desta fala; o "valor" ali em cima continua)
+    fala: "Sem problema nenhum! Pode mandar um pix, que o papai e a mamãe compram as fraldinhas pra mim. E o meu papai preparou um presentinho de volta: uma aulinha curtinha em PDF, pra você escolher depois do pix. 🤓",
     obrigado: "Obrigado! 🥹 O meu papai separou umas aulinhas pra você. Escolha o assunto, que eu sorteio uma:",
     // quando a pessoa toca em Copiar (jm, 12/12): o ursinho aparece sorrindo, a moedinha pula e gira, ele abraça
     // a moedinha, aparece este balãozinho e os coraçõezinhos. Nos links do papai e da mamãe, a frase é a deles.
@@ -139,7 +140,7 @@ const CHA = {
   // (papai.html) e da mamãe (mamae.html), pra quem quer mandar uma fraldinha (ou um pix) sem ir ao chá.
   // Os 3 usam a mesma lista de fraldas (a mesma planilha); a coluna "Link" diz por onde cada pessoa veio.
   // Nos links do papai e da mamãe, o cartão é o "cartão de lembrança" (o texto do jm, aqui embaixo, sem os
-  // emojis: no cartão eles podem virar quadradinho em celular antigo) no lugar da cartinha nº 1 a 100.
+  // emojis: no cartão eles podem virar quadradinho em celular antigo) no lugar das cartinhas numeradas.
   links: {
     papai: {
       titulo: "Um recadinho do Noah",
@@ -199,7 +200,11 @@ const CHA = {
     ] },
   ],
 
-  // As 100 cartinhas do Noah: cada pessoa ganha uma diferente (com a planilha ligada, nunca repete).
+  // As 96 cartinhas do Noah: cada pessoa ganha uma diferente (com a planilha ligada, nunca repete).
+  // Eram 100. Em 12/12 saíram 4 que não faziam sentido (jm: "tira frases que não tem sentido", "essa frase está
+  // ruim demais, só remove"): a da torcida organizada (a que ele mostrou), a da votação ("Tá bom, a votação só teve
+  // um eleitor"), a do "todo mundo comentando. Quer dizer, só eu" e a do "Bem-vindo ao grupo, ou bem-vinda, tanto faz".
+  // O número de cada uma é a posição aqui: tirar uma do meio muda o número das de baixo (só tire com a lista zerada).
   // O jeito (jm, 02/11: "enraiza isso", "pode e deve ser maior", "HUMANO", "tem que ter alma", "não pode
   // parecer venda", "eu gosto de todo mundo que vai"): o Noah, ainda na barriguinha, falando em primeira
   // pessoa com cada um; íntimo, com humor delicado; cada uma diferente; nada de cobrança.
@@ -246,7 +251,6 @@ const CHA = {
     { oi: "{nome}, chega mais perto!", recado: "Quero te contar uma curiosidade de bebê: aqui da barriguinha a gente já começa a reconhecer vozes. Então, quando você falar comigo, eu vou prestar bastante atenção, mesmo que pareça que eu estou só dormindo. E quando eu chegar e ouvir a sua voz de novo, vou pensar: eu conheço essa pessoa, ela me esperou." },
     { oi: "Olha só, {nome}!", recado: "O meu enxoval está ficando lindo, cheio de roupinhas tão pequenininhas que nem parecem de verdade. Mas o que eu mais gosto nele não dá pra ver: é saber que cada coisinha veio de alguém especial, escolhida pensando em mim. Isso transforma qualquer fralda em carinho. Obrigado pelo seu." },
     { oi: "Oi, {nome}!", recado: "Ainda falta um tempinho pra gente se conhecer, mas eu já sinto que vai ser daqueles encontros que ficam guardados na memória. Pelo menos na sua, porque a minha ainda está pequenininha. Por isso, presta bastante atenção nesse dia e me conta tudo depois, tá bom? Eu vou adorar ouvir." },
-    { oi: "Psiu, {nome}!", recado: "Estou deixando a mamãe com saudade de alguém que ela nem conhece ainda: eu! É estranho e bonito ao mesmo tempo. E agora descobri que tem mais gente nesse clube da saudade antecipada. Bem-vindo ao grupo, ou bem-vinda, tanto faz: o importante é que você está nele, esperando comigo." },
     { oi: "Bom dia, boa tarde ou boa noite, {nome}!", recado: "Por aqui é sempre hora de soninho, de boiar quietinho e de ouvir o mundo de longe. Mas hoje eu acordei rapidinho, me espreguicei como deu e vim só pra dizer: obrigado pelo carinho! Agora vou voltar a dormir, porque crescer dá um trabalho danado." },
     { oi: "Ei, {nome}!", recado: "Me contaram que fralda sequinha deixa bebê feliz, tranquilo e de bom humor. Então, de certa forma, você já está cuidando do meu bom humor antes mesmo de eu chegar. Quando eu estiver sorrindo à toa, sem motivo nenhum, pode ser que seja por sua causa. Obrigado por pensar no meu conforto." },
     { oi: "Oi, {nome}!", recado: "Eu ainda não tenho dente, não tenho palavras e não tenho ideia de como é o mundo lá fora. Mas tenho um coração batendo forte e um obrigado enorme guardado pra você. Ele é feito de tudo o que eu sinto aqui dentro quando sei que tem gente boa me esperando. E é todo seu." },
@@ -256,13 +260,11 @@ const CHA = {
     { oi: "Psiu, {nome}!", recado: "Um dia eu vou descobrir que tinha um monte de gente me esperando antes mesmo de eu nascer. Gente que preparou, que torceu, que se emocionou. Quando eu descobrir isso, acho que vou ficar todo bobo, do jeito que a gente fica quando sabe que é amado. Obrigado por me dar esse sentimento." },
     { oi: "Olha só, {nome}!", recado: "Lá fora tem muita coisa sendo preparada pra minha chegada: roupinha lavada, cantinho arrumado, colo treinado. Mas a parte que eu mais gosto é saber que você vai estar por perto. Não importa se de pertinho ou de longe: carinho chega de qualquer jeito. E o seu já chegou aqui." },
     { oi: "Oi, {nome}!", recado: "A mamãe diz que eu vou mudar a vida de muita gente. Fico até nervoso com essa responsabilidade! Mas, se eu puder escolher, quero mudar a sua com coisas boas: muitas risadas, alguns cochilos no seu colo e pouquíssimo choro. Não prometo, porque bebê não promete nada, mas vou tentar." },
-    { oi: "Ei, {nome}!", recado: "Sabia que bebê sente quando é amado? Pois é, aqui dentro está todo mundo comentando. Quer dizer, só eu, porque não tem mais ninguém aqui. Mas eu sinto muito bem, e o que eu sinto é que tem um amor enorme me esperando lá fora. Um pedacinho dele tem o seu nome." },
     { oi: "{nome}, sou eu, o Noah!", recado: "Este cartão é pequenininho, mas o obrigado que vai dentro dele é do tamanho de uma barriga de nove meses. Ou seja: enorme! Guarda ele com carinho, porque um dia eu vou querer ver. Vou querer saber quem estava na minha vida antes de eu chegar. E você estava." },
     { oi: "Toc, toc, {nome}!", recado: "O Noah aqui, contando os dias junto com a mamãe. Ela conta nos dedos, no calendário e no coração. Eu conto nos chutinhos, que é o único jeito que eu sei. Mas a gente está na mesma conta: falta pouco. E quanto mais perto fica, mais feliz eu fico de saber que você vai estar lá." },
     { oi: "Oi, {nome}!", recado: "Antes do primeiro colo, do primeiro banho, da primeira foto e do primeiro choro, chegou o seu carinho. Você chegou antes de mim na minha própria história! Isso é tão bonito que eu nem sei explicar. Só sei agradecer, e é isso que eu estou fazendo agora, com todo o meu coraçãozinho." },
     { oi: "Psiu, {nome}!", recado: "Vou te confessar uma coisa: estou um pouco ansioso pra conhecer o mundo. Deve ser grande, barulhento e cheio de luz. Mas fico mais tranquilo quando lembro que vai ter gente boa lá fora pra me mostrar tudo com calma. Saber que você está entre essas pessoas me deixa em paz. Obrigado." },
     { oi: "Bom dia, boa tarde ou boa noite, {nome}!", recado: "Quando eu chegar, não vou ligar nem um pouco para o relógio. Vou querer colo às três da manhã, leite às cinco e atenção o dia inteiro. Já estou pedindo desculpas desde já pelo trabalho! Mas vou tentar compensar com momentos que ninguém vai esquecer. Obrigado por me esperar mesmo assim." },
-    { oi: "Olha só, {nome}!", recado: "Nem nasci e já tenho uma torcida organizada, com bandeira, grito de guerra e tudo. Tá, talvez sem bandeira. Mas com muito amor, isso eu garanto. Se a minha torcida tivesse uniforme, o seu seria o abraço mais apertado. Obrigado por entrar nesse time desde o primeiro minuto." },
     { oi: "Oi, {nome}!", recado: "Eu ainda sou um segredinho guardado na barriga da mamãe, mas um segredinho que todo mundo já conhece e que é muito amado. Uma parte desse amor veio de você, e eu queria que você soubesse disso. Ainda não posso agradecer pessoalmente, então este cartão vai como prova." },
     { oi: "Ei, {nome}!", recado: "Me falaram que as primeiras semanas de um bebê são de muito sono, muito leite e muita, muita fralda. Pelo menos da última parte eu já estou bem servido, graças a gente como você. O sono e o leite eu deixo com a mamãe. Obrigado por cuidar de mim antes mesmo de me conhecer." },
     { oi: "{nome}, chega mais perto!", recado: "Fecha os olhos e imagina um bebê de bochechas redondas sorrindo pra você. Imaginou? Esse sou eu, daqui a pouquinho. Ainda não dá pra ver, mas já dá pra sentir. E o que eu sinto agora é gratidão por ter alguém como você me esperando. Pode abrir os olhos: eu estou chegando." },
@@ -299,7 +301,6 @@ const CHA = {
     { oi: "{nome}, sou eu, o Noah!", recado: "Ainda não sei o que vou ser quando crescer. Pode ser médico, artista, jogador, cientista ou simplesmente uma pessoa feliz. Mas uma coisa eu já sei que vou ser: muito grato a quem cuidou de mim desde a barriguinha. E você vai estar nessa lista de agradecimentos." },
     { oi: "Psiu, {nome}!", recado: "Estou te mandando um beijinho daqui de dentro. Ele vai meio abafado, meio molhado e um pouco atrasado, porque o caminho daqui até aí é longo. Mas vai com muito carinho, pode ter certeza. Quando a gente se encontrar, eu te dou um beijo babado de verdade." },
     { oi: "Oi, {nome}!", recado: "Ainda falta um pouco pra gente se ver, mas eu já separei um sorriso especialmente pra você. Ele ainda não tem dente, ainda não sabe a hora certa de aparecer e às vezes vai sair só porque eu estou com cólica. Mas, quando sair de verdade, vai ser todinho seu." },
-    { oi: "Toc, toc, {nome}!", recado: "É o Noah! Vim avisar que o seu carinho foi votado e aprovado aqui dentro por unanimidade. Tá bom, a votação só teve um eleitor, que sou eu. Mas foi unânime, emocionante e cheia de chutinhos de comemoração. Obrigado por ganhar o meu voto antes mesmo de eu saber votar." },
     { oi: "Alô, {nome}!", recado: "Se carinho tivesse cheiro, o seu teria cheirinho de bebê: aquele cheiro doce que todo mundo diz que é o melhor do mundo. Eu ainda não sei como é esse cheiro, mas já sei como é receber carinho. É quentinho, é bom e deixa a gente em paz. Obrigado por me dar esse sentimento." },
     { oi: "Ei, {nome}!", recado: "A mamãe me contou que eu ainda vou passar por muitas trocas de fralda, muitas noites agitadas e muitas descobertas. Parece muita coisa pra um bebê só! Mas com tanta gente boa por perto, eu já estou mais tranquilo. Vou chegar sabendo que nunca vou estar sozinho. Obrigado por isso." },
     { oi: "{nome}, chega mais perto!", recado: "Este é um recadinho só seu, escrito com tudo o que eu sei até agora: amor, espera e gratidão. Não é muita coisa, porque eu ainda sei pouco. Mas é tudo de verdade. Guarda com carinho, e quando a gente se encontrar, me lembra de te agradecer de novo." },
