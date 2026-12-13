@@ -385,7 +385,7 @@ const CARTOES = (() => {
       if (d.pix) {
         linha(ctx, `Um pix para o ${CHA.bebe}`, LARGURA / 2, fimPainel - 188, 800, (t) => fredoka(700, t), 72, 44, COR.azulEscuro);
         linha(ctx, `Chave: ${CHA.pix.chave}`, LARGURA / 2, fimPainel - 116, 800, (t) => nunito(800, t), 42, 28, "#1D7A70");
-        linha(ctx, `${CHA.pix.banco} · ${CHA.pix.valor}`, LARGURA / 2, fimPainel - 56, 800, (t) => nunito(600, t), 38, 26, COR.texto);
+        linha(ctx, CHA.pix.linhaDoBanco, LARGURA / 2, fimPainel - 56, 800, (t) => nunito(600, t), 38, 26, COR.texto);
       } else {
         linha(ctx, LINK ? "Um abraço apertado" : "O seu abraço", LARGURA / 2, fimPainel - 188, 800, (t) => fredoka(700, t), 72, 44, COR.azulEscuro);
         linha(ctx, "As fraldas já estão garantidas", LARGURA / 2, fimPainel - 116, 800, (t) => nunito(800, t), 42, 28, COR.azul);

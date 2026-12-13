@@ -125,10 +125,12 @@ const CHA = {
     chave: "jm.fufrj@gmail.com",
     tipoChave: "e-mail",
     banco: "Bradesco",
-    valor: "Qualquer valor, a partir de R$ 5",
+    // (jm, 13/12: "está assim: Banco: Bradesco · Qualquer valor, a partir de R$ 5 / é pra ficar assim: Banco Bradesco",
+    // nos 3 links. O valor saiu da página, do lembrete e do WhatsApp. Para ele voltar, é só pôr o texto aqui.)
+    valor: "",
     pedido: "Não deu tempo de comprar a fraldinha? 🥹",
     botao: "Prefiro mandar um pix 💙",
-    // (jm, 12/12: tirou "de qualquer valor, a partir de R$ 5" desta fala; o "valor" ali em cima continua)
+    // (jm, 12/12: tirou "de qualquer valor, a partir de R$ 5" desta fala; em 13/12 o valor saiu de tudo)
     fala: "Sem problema nenhum! Pode mandar um pix, que o papai e a mamãe compram as fraldinhas pra mim. E o meu papai preparou um presentinho de volta: uma aulinha curtinha em PDF, pra você escolher depois do pix. 🤓",
     obrigado: "Obrigado! 🥹 O meu papai separou umas aulinhas pra você. Escolha o assunto, que eu sorteio uma:",
     // quando a pessoa toca em Copiar (jm, 12/12): o ursinho aparece sorrindo, a moedinha pula e gira, ele abraça
@@ -319,3 +321,6 @@ if (CHA.links[CHA.link]) {
   Object.assign(CHA.convite, l.convite);
   Object.assign(CHA.pix, l.pix);
 }
+
+// A linha do banco do pix, igual na página, no lembrete e no WhatsApp: "Banco Bradesco" (jm, 13/12).
+CHA.pix.linhaDoBanco = [`Banco ${CHA.pix.banco}`, CHA.pix.valor].filter(Boolean).join(" · ");

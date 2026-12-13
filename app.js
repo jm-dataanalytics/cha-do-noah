@@ -151,7 +151,7 @@ function textoDoWhatsApp(d, link) {
       ? `Lembrete: *${CHA.levar}*, tamanho *${d.fralda.tamanho}* (${d.fralda.nome}). ${LINK.entregar}`
       : `Lembrete: no dia do chá, levar *${CHA.levar}*, tamanho *${d.fralda.tamanho}* (${d.fralda.nome}).`);
   } else if (d.pix) {
-    linhas.push(`Lembrete: o pix para o ${CHA.bebe} 💙 Chave (${CHA.pix.tipoChave}): *${CHA.pix.chave}* (${CHA.pix.banco}). ${CHA.pix.valor}.`);
+    linhas.push(`Lembrete: o pix para o ${CHA.bebe} 💙 Chave (${CHA.pix.tipoChave}): *${CHA.pix.chave}* (${CHA.pix.linhaDoBanco}).`);
   } else {
     linhas.push(LINK ? "As fraldas da lista já estão garantidas: não precisa mandar nada! 💙" : "Lembrete: as fraldas da lista já estão garantidas, então é só levar você! 💙");
   }
@@ -411,7 +411,7 @@ const PLANILHA = (() => {
     const abraco = montarAbraco();
     abracosDoPix.push(abraco);
     caixa.append(criar("span", "pix-rotulo", `Chave pix (${CHA.pix.tipoChave})`), linha,
-      criar("span", "pix-banco", `Banco: ${CHA.pix.banco} · ${CHA.pix.valor}`), passos, abraco.el);
+      criar("span", "pix-banco", CHA.pix.linhaDoBanco), passos, abraco.el);
     botao.addEventListener("click", async () => {
       const ok = await copiar(CHA.pix.chave);
       botao.textContent = ok ? "✓ Copiado!" : "Segure na chave pra copiar";
