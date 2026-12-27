@@ -42,7 +42,7 @@ const CHA = {
     { tamanho: "M", nome: "Média", pacotes: 15, fechada: true },
     { tamanho: "G", nome: "Grande", pacotes: 15 },
     { tamanho: "GG", nome: "Extra grande", pacotes: 10 },
-    { tamanho: "XG", nome: "Extra grande", pacotes: 3 },
+    { tamanho: "XG", nome: "Extra grande", pacotes: 6 }, // (jm, 26/12: "para 6"; eram 3)
   ],
 
   // A "memória" do site: o endereço da planilha do Google (App da Web do jm, ligado em 02/11).
@@ -335,6 +335,6 @@ if (CHA.links[CHA.link]) {
 CHA.pix.linhaDoBanco = [`Banco ${CHA.pix.banco}`, CHA.pix.valor].filter(Boolean).join(" · ");
 
 // As fraldas que aparecem para escolher (as "fechada: true" ficam de fora) e o que a planilha conta: só elas
-// ("G:15,GG:10,XG:3"). As fechadas continuam em CHA.fraldas, pra quem já escolheu aparecer certo no pessoal e no Excel.
+// ("G:15,GG:10,XG:6"). As fechadas continuam em CHA.fraldas, pra quem já escolheu aparecer certo no pessoal e no Excel.
 CHA.fraldasAbertas = CHA.fraldas.filter((f) => !f.fechada);
 CHA.metas = Object.fromEntries(CHA.fraldasAbertas.map((f) => [f.tamanho, f.pacotes]));
