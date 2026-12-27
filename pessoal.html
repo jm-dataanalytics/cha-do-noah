@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="estilo.css?v=21">
+  <link rel="stylesheet" href="estilo.css?v=22">
   <style>
     .pagina-pessoal { max-width: 640px; }
     .topo-pessoal { text-align: center; margin-bottom: 18px; }
@@ -23,7 +23,14 @@
     .barra-fundo { height: 14px; background: var(--azul-marcado); border-radius: 999px; overflow: hidden; }
     .barra-cheia { height: 100%; background: var(--azul); border-radius: 999px; }
     .barra.completa .barra-cheia { background: #6cc08b; }
-    .barra small { font-weight: 700; color: var(--suave); white-space: nowrap; }
+    /* tamanho fechado no site (jm, 26/12: P e M): fica cinzinha, com quantas vieram */
+    .barra.fechada { color: var(--suave); }
+    .barra.fechada .barra-fundo { background: #eef1f5; }
+    .barra.fechada .barra-cheia { background: #c3ccd9; }
+    .nota-fechadas { margin: 10px 0 0; font-size: 0.9rem; font-weight: 700; color: var(--suave); }
+    .nota-fechadas:empty { display: none; }
+    /* o número de todas com a mesma largura: assim as barras terminam juntas ("2 de 15" e "5 · fechada") */
+    .barra small { font-weight: 700; color: var(--suave); white-space: nowrap; min-width: 5.6em; text-align: right; }
     .total { margin: 14px 0 0; font-weight: 800; }
     .lista { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
     .pessoa { padding: 12px 14px; background: #fbfdff; border: 1px solid var(--borda); border-radius: 14px; }
@@ -99,6 +106,7 @@
         <h2>Fraldas</h2>
         <p class="fala">Só vocês veem estes números: no site não aparece quantas faltam.</p>
         <div class="contagem" id="contagem"></div>
+        <p class="nota-fechadas" id="nota-fechadas"></p>
         <p class="total" id="total"></p>
         <p class="por-link" id="por-link"></p>
         <p class="mimos" id="mimos"></p>
@@ -141,9 +149,9 @@
 
   </main>
 
-  <script src="config.js?v=21"></script>
-  <script src="desenhos.js?v=21"></script>
-  <script src="lista-excel.js?v=21"></script>
-  <script src="pessoal.js?v=21"></script>
+  <script src="config.js?v=22"></script>
+  <script src="desenhos.js?v=22"></script>
+  <script src="lista-excel.js?v=22"></script>
+  <script src="pessoal.js?v=22"></script>
 </body>
 </html>

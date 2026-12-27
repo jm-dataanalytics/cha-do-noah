@@ -118,7 +118,7 @@ const LISTA_EXCEL = (() => {
       ["WhatsApp", 17, "center"],
       ["Fralda", 9, "center"],
       ["Quem escolheu", 15, "center"],
-      ["Mimo", 27, "left"], // o item que combina com a fralda ("1 pomada para assaduras")
+      ["Mimo", 27, "left"], // o mimo que a pessoa escolheu ("1 pomada para assaduras")
       ["Cartinha nº", 10, "center"],
       ["Link", 9, "center"], // por onde a pessoa veio: Convite, Papai ou Mamãe
       ["Preencheu em", 17, "center"],
@@ -161,15 +161,17 @@ const LISTA_EXCEL = (() => {
     fraldas.getRow(4).values = colunasFraldas.map(([c]) => c);
     cabecalho(fraldas.getRow(4));
     const pedidas = (t) => pessoal.filter((p) => p.fralda === t).length;
+    // o tamanho fechado no site (jm, 26/12: P e M) fecha com o que veio: "Na lista" = as pedidas, e não falta nada
+    const naListaDe = (f) => (f.fechada ? pedidas(f.tamanho) : f.pacotes);
     CHA.fraldas.forEach((f, i) => {
       const r = 5 + i;
       const linha = fraldas.getRow(r);
       linha.values = [
         f.tamanho,
-        f.nome,
-        f.pacotes,
+        f.fechada ? `${f.nome} (fechada)` : f.nome,
+        f.fechada ? { formula: `D${r}`, result: pedidas(f.tamanho) } : f.pacotes,
         { formula: `COUNTIF(Lista!$E:$E,A${r})`, result: pedidas(f.tamanho) },
-        { formula: `MAX(0,C${r}-D${r})`, result: Math.max(0, f.pacotes - pedidas(f.tamanho)) },
+        { formula: `MAX(0,C${r}-D${r})`, result: Math.max(0, naListaDe(f) - pedidas(f.tamanho)) },
       ];
       linha.getCell(1).font = { bold: true };
     });
@@ -177,9 +179,9 @@ const LISTA_EXCEL = (() => {
     const ultima = 4 + CHA.fraldas.length;
     const rTotal = ultima + 1;
     const soma = (col, valor) => ({ formula: `SUM(${col}5:${col}${ultima})`, result: valor });
-    const naLista = CHA.fraldas.reduce((s, f) => s + f.pacotes, 0);
+    const naLista = CHA.fraldas.reduce((s, f) => s + naListaDe(f), 0);
     const totalPedidas = CHA.fraldas.reduce((s, f) => s + pedidas(f.tamanho), 0);
-    const totalFaltam = CHA.fraldas.reduce((s, f) => s + Math.max(0, f.pacotes - pedidas(f.tamanho)), 0);
+    const totalFaltam = CHA.fraldas.reduce((s, f) => s + Math.max(0, naListaDe(f) - pedidas(f.tamanho)), 0);
     fraldas.getRow(rTotal).values = ["Total", "", soma("C", naLista), soma("D", totalPedidas), soma("E", totalFaltam)];
     fraldas.getRow(rTotal).height = 24;
     fraldas.getRow(rTotal).eachCell({ includeEmpty: true }, (c, j) => {
@@ -191,7 +193,8 @@ const LISTA_EXCEL = (() => {
     // (o mimo conta as linhas com o Nº preenchido e alguma coisa escrita no Mimo: assim o cabeçalho não entra)
     const conta = (filtro) => pessoal.filter(filtro).length;
     const linkDe = (p) => p.link || "convite";
-    const mimos = [...new Set(CHA.fraldas.map((f) => f.mimo).filter(Boolean))];
+    // os 4 mimos do site (os mesmos textos de antes de 26/12: conta junto quem escolheu antes e depois)
+    const mimos = CHA.mimo.itens.map((m) => m.item);
     const extras = [
       ["Pessoas na lista", { formula: "COUNT(Lista!$A:$A)", result: n }],
       ["Vão levar mimo", { formula: 'COUNTIFS(Lista!$G:$G,"?*",Lista!$A:$A,">0")', result: conta((p) => p.mimo) }],

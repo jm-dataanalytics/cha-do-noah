@@ -6,7 +6,7 @@
   const url = CHA.planilha;
   const MEMORIA = "cha-do-noah-pin";
   const SORTEIO = "cha-do-noah-sorteio"; // o que o sorteio deste aparelho guardou (entra no Excel)
-  const metas = Object.fromEntries(CHA.fraldas.map((f) => [f.tamanho, f.pacotes]));
+  const metas = CHA.metas; // só as fraldas abertas (a "lista completa" daqui é a mesma do site)
   let pin = "";
   let ultima = null; // a última lista que veio da planilha (pro Excel)
 
@@ -103,17 +103,23 @@
     const s = r.situacao;
     const contagem = $("#contagem");
     contagem.replaceChildren();
+    // as fechadas (jm, 26/12: P e M) continuam aqui com quantas vieram, mas sem "faltam": ninguém novo escolhe
+    const tem = (f) => s.fraldas[f.tamanho] || 0;
     for (const f of CHA.fraldas) {
-      const tem = s.fraldas[f.tamanho] || 0;
-      const barra = criar("div", `barra${tem >= f.pacotes ? " completa" : ""}`);
+      const barra = criar("div", `barra${f.fechada ? " fechada" : tem(f) >= f.pacotes ? " completa" : ""}`);
       const fundo = criar("div", "barra-fundo");
       const cheia = criar("div", "barra-cheia");
-      cheia.style.width = `${Math.min(100, (100 * tem) / f.pacotes)}%`;
+      cheia.style.width = f.fechada ? (tem(f) ? "100%" : "0%") : `${Math.min(100, (100 * tem(f)) / f.pacotes)}%`;
       fundo.append(cheia);
-      barra.append(criar("span", "", f.tamanho), fundo, criar("small", "", `${tem} de ${f.pacotes}`));
+      barra.append(criar("span", "", f.tamanho), fundo, criar("small", "", f.fechada ? `${tem(f)} · fechada` : `${tem(f)} de ${f.pacotes}`));
       contagem.append(barra);
     }
-    const soma = CHA.fraldas.reduce((t, f) => t + f.pacotes, 0);
+    const fechadas = CHA.fraldas.filter((f) => f.fechada).map((f) => f.tamanho);
+    $("#nota-fechadas").textContent = fechadas.length
+      ? `${fechadas.length === 1 ? "Fechada" : "Fechadas"} no site: ${fechadas.length > 1 ? `${fechadas.slice(0, -1).join(", ")} e ${fechadas[fechadas.length - 1]}` : fechadas[0]} (ninguém novo escolhe). Quem já escolheu continua na lista.`
+      : "";
+    // a lista: o que veio das fechadas (fechou com isso) + o que se espera das abertas
+    const soma = CHA.fraldas.reduce((t, f) => t + (f.fechada ? tem(f) : f.pacotes), 0);
     const pix = r.pessoal.filter((p) => p.quemEscolheu === "pix").length;
     const semFralda = r.pessoal.filter((p) => !p.fralda && p.quemEscolheu !== "pix").length;
     const extras = [pix ? `${pix} ${pix === 1 ? "vai mandar pix" : "vão mandar pix"}` : "", semFralda ? `${semFralda} sem fralda` : ""].filter(Boolean);
@@ -206,7 +212,8 @@
 
   // tira uma pessoa só: ela vai para a aba "Arquivo" da planilha (nada se perde) e a fralda dela fica livre
   async function tirarDaLista(p, botao) {
-    const fralda = p.fralda ? ` A fralda ${p.fralda} fica livre de novo.` : "";
+    // (a fralda de um tamanho fechado não fica livre: ninguém novo escolhe ele)
+    const fralda = p.fralda && p.fralda in metas ? ` A fralda ${p.fralda} fica livre de novo.` : "";
     if (!confirm(`Tirar "${p.nome}" da lista?\n\nVai para a aba "Arquivo" da planilha (nada se perde).${fralda}`)) return;
     botao.disabled = true;
     botao.textContent = "Tirando...";

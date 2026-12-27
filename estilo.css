@@ -461,7 +461,7 @@ input[type="tel"]:focus {
 }
 
 .tamanho,
-.mimo,
+.mimo-item,
 .chamado {
   position: relative;
   display: block;
@@ -469,7 +469,7 @@ input[type="tel"]:focus {
 }
 
 .tamanho input,
-.mimo input,
+.mimo-item input,
 .chamado input {
   position: absolute;
   opacity: 0;
@@ -900,37 +900,39 @@ input[type="tel"]:focus {
 }
 
 /* mimo (opcional), juntinho da fralda (jm, 12/12): logo embaixo dos tamanhos, com a pontinha em cima apontando pro
-   tamanho escolhido (o app.js põe a posição em --seta); embaixo da caixinha da mamãe, a pontinha fica no meio */
+   tamanho escolhido (o app.js põe a posição em --seta); embaixo da caixinha da mamãe, a pontinha fica no meio.
+   Desde 26/12 a pessoa escolhe qual (jm: "coloca tbm pra dar os shampoos, sabonete, pomada, lenço umedecido"):
+   4 botõezinhos, 2 em cada linha; o escolhido fica rosa, com um ✓ no cantinho */
 .mimo {
   --seta: 50%;
+  position: relative;
   margin-top: 12px;
+  padding: 12px;
+  background: #fbfdff;
+  border: 2px solid var(--borda);
+  border-radius: 16px;
 }
 
-.mimo .chip {
-  flex-direction: row;
-  justify-content: flex-start;
-  gap: 10px;
-  min-height: 0;
-  padding: 10px 12px 10px 10px;
-  text-align: left;
-}
-
-.mimo .chip::before {
+.mimo::before {
   content: "";
   position: absolute;
   top: -8px;
   left: var(--seta);
   width: 14px;
   height: 14px;
-  background: inherit;
+  background: #fbfdff;
   border: solid var(--borda);
   border-width: 2px 0 0 2px;
   border-radius: 3px 0 0 0;
   transform: translateX(-50%) rotate(45deg);
-  transition: border-color 0.15s;
 }
 
-.mimo input:checked + .chip::before { border-color: var(--rosa-borda); }
+.mimo-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
 
 .mimo-presente {
   flex: none;
@@ -960,44 +962,65 @@ input[type="tel"]:focus {
 .mimo-textos small {
   font-size: 0.84rem;
   color: var(--suave);
+  text-wrap: pretty;
 }
 
-.mimo-marca {
-  position: relative;
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border: 2px solid var(--borda);
-  border-radius: 50%;
+.mimo-itens {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mimo-item .chip {
+  gap: 1px;
+  min-height: 58px;
+  padding: 8px 22px;
   background: #fff;
-  transition: background-color 0.15s, border-color 0.15s;
 }
 
-.mimo input:checked + .chip {
+.mimo-item:active .chip { transform: scale(0.97); }
+
+.mimo-nome {
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--azul-escuro);
+}
+
+.mimo-detalhe {
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--suave);
+  text-wrap: balance;
+}
+
+.mimo-item input:checked + .chip {
   background: var(--rosa-claro);
   border-color: var(--rosa-borda);
   box-shadow: 0 0 0 3px rgba(233, 132, 159, 0.18);
 }
 
-.mimo input:checked + .chip .mimo-marca {
-  background: var(--rosa);
-  border-color: var(--rosa);
-}
+.mimo-item input:checked + .chip .mimo-nome { color: var(--rosa-forte); }
 
-.mimo input:checked + .chip .mimo-marca::after {
-  content: "";
+.mimo-item input:checked + .chip::after {
+  content: "✓";
   position: absolute;
-  left: 8px;
-  top: 4px;
-  width: 7px;
-  height: 12px;
-  border: solid #fff;
-  border-width: 0 3px 3px 0;
-  transform: rotate(45deg);
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  background: var(--rosa);
+  border-radius: 50%;
 }
 
 .tamanho input:focus-visible + .chip,
-.mimo input:focus-visible + .chip {
+.mimo-item input:focus-visible + .chip {
   outline: 3px solid var(--azul-escuro);
   outline-offset: 2px;
 }
@@ -1330,15 +1353,6 @@ input[type="tel"]:focus {
 .exemplo-mimo-presente { font-size: 1.1rem; line-height: 1; }
 
 .exemplo-mimo-texto { flex: 1; min-width: 0; text-wrap: balance; }
-
-.exemplo-mimo-marca {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  background: #fff;
-  border: 1.5px solid var(--borda);
-  border-radius: 50%;
-}
 
 .exemplo-botao {
   display: block;

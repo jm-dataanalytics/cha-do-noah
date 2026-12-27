@@ -42,7 +42,7 @@ function sortearUm(pessoas, r = aleatorio()) {
   const GUARDADO = "cha-do-noah-sorteio"; // { extras, fora, premios }
   const LISTA_SALVA = "cha-do-noah-sorteio-lista"; // a última lista da planilha (se a festa ficar sem internet)
   const SOM = "cha-do-noah-sorteio-som";
-  const metas = Object.fromEntries(CHA.fraldas.map((f) => [f.tamanho, f.pacotes]));
+  const metas = CHA.metas; // só as fraldas abertas (as fechadas não contam pra "lista completa")
   const porcento = new Intl.NumberFormat("pt-BR", { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const semAnimacao = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const palco = $("#palco");

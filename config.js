@@ -28,19 +28,21 @@ const CHA = {
   // o que cada pessoa leva (igual à lista de papel)
   levar: "1 pacote de fraldas descartáveis",
 
-  // As 48 fraldas, na proporção que vocês querem. Com a planilha ligada, o site vai mostrando só
-  // os tamanhos que ainda faltam (o que completar fica apagado). Quando as 48 completam, o site para de
+  // As fraldas, na proporção que vocês querem. Com a planilha ligada, o site vai mostrando só
+  // os tamanhos que ainda faltam (o que completar fica apagado). Quando as abertas completam, o site para de
   // pedir fralda e agradece. Pra abrir mais, é só aumentar os números aqui.
   // O número que falta de cada tamanho NÃO aparece no site (jm, 12/12: "só eu mesmo ver tá bom"): só na página do pessoal.
-  // "mimo" = o presentinho que combina com cada fralda (jm, 12/12): aparece logo embaixo da fralda escolhida
-  // ("Também quero levar ..."), e quem marcar leva este item junto com a fralda.
-  // (jm, 12/12: "remova a fralda RN"; era { tamanho: "RN", nome: "Recém-nascido", pacotes: 2, mimo: "1 pomada para assaduras" })
+  // fechada: true = o tamanho NÃO aparece mais para escolher (jm, 26/12: "remova a possibilidade de dar fralda M e P",
+  // "precisa ter a G e XG agora para escolherem", "não pode perder as informações até agora obtidas"). Quem já
+  // escolheu continua na planilha, no pessoal e no Excel, do jeito que estava. Para abrir de novo, é só apagar o "fechada: true".
+  // (jm, 12/12: "remova a fralda RN"; era { tamanho: "RN", nome: "Recém-nascido", pacotes: 2 }. Ela saiu com a lista vazia.)
+  // (até 26/12 cada tamanho tinha o seu mimo: P e GG lenços, M sabonete, G pomada e XG shampoo. Agora a pessoa escolhe: ver "mimo".)
   fraldas: [
-    { tamanho: "P", nome: "Pequena", pacotes: 5, mimo: "1 pacote de lenços umedecidos" },
-    { tamanho: "M", nome: "Média", pacotes: 15, mimo: "1 sabonete líquido infantil" },
-    { tamanho: "G", nome: "Grande", pacotes: 15, mimo: "1 pomada para assaduras" },
-    { tamanho: "GG", nome: "Extra grande", pacotes: 10, mimo: "1 pacote de lenços umedecidos" },
-    { tamanho: "XG", nome: "Extra grande", pacotes: 3, mimo: "1 shampoo infantil" },
+    { tamanho: "P", nome: "Pequena", pacotes: 5, fechada: true },
+    { tamanho: "M", nome: "Média", pacotes: 15, fechada: true },
+    { tamanho: "G", nome: "Grande", pacotes: 15 },
+    { tamanho: "GG", nome: "Extra grande", pacotes: 10 },
+    { tamanho: "XG", nome: "Extra grande", pacotes: 3 },
   ],
 
   // A "memória" do site: o endereço da planilha do Google (App da Web do jm, ligado em 02/11).
@@ -77,19 +79,26 @@ const CHA = {
     nome: "Ana Paula",
     telefone: "(21) 99999-9999",
     chamado: "titia",
-    tamanho: "M",
+    tamanho: "G", // (era "M": a M fechou em 26/12)
   },
 
-  // O mimo é opcional e combina com a fralda (o "mimo" de cada tamanho, lá em cima). Ele só aparece depois que a
-  // pessoa escolhe a fralda (ou deixa a mamãe escolher), juntinho dela (jm, 12/12: "coloque o mimo junto à fralda
-  // mais juntinho"). Quem marcar ganha um recadinho especial no lembrete, de acordo com o mimo. Quem escolhe o pix
-  // não vê o mimo (o pix já é o presente). {mimo} vira o item ("1 pomada para assaduras") e {tamanho}, o tamanho.
+  // O mimo é opcional e vai junto com a fralda. Ele só aparece depois que a pessoa escolhe a fralda (ou deixa a mamãe
+  // escolher), juntinho dela (jm, 12/12: "coloque o mimo junto à fralda mais juntinho"). Desde 26/12 a pessoa escolhe
+  // QUAL mimo (jm: "e coloca tbm pra dar os shampoos, sabonete, pomada, lenço umedecido"): um dos "itens" daqui de
+  // baixo, ou nenhum. Quem escolher ganha um recadinho especial no lembrete, de acordo com o mimo. Quem escolhe o pix
+  // não vê o mimo (o pix já é o presente).
+  // "item" é o que vai para a planilha, o lembrete e o WhatsApp ("1 pomada para assaduras": o mesmo texto de antes,
+  // então o pessoal e o Excel contam junto quem escolheu antes e depois); "nome" e "detalhe" são o botãozinho.
   mimo: {
-    convite: "Também quero levar um mimo",
-    conviteItem: "Também quero levar {mimo}",
+    titulo: "Quer levar um mimo também?",
     // (o   é um espaço que não quebra: "É opcional, tá?" fica sempre junto na mesma linha)
-    explicacaoItem: "Combina com a fralda {tamanho}. É opcional, tá?",
-    explicacaoMamae: "Combina com a fralda que a mamãe escolher. É opcional, tá?",
+    explicacao: "Escolha um, se quiser. É opcional, tá?",
+    itens: [
+      { item: "1 shampoo infantil", nome: "Shampoo", detalhe: "infantil" },
+      { item: "1 sabonete líquido infantil", nome: "Sabonete", detalhe: "líquido infantil" },
+      { item: "1 pomada para assaduras", nome: "Pomada", detalhe: "para assaduras" },
+      { item: "1 pacote de lenços umedecidos", nome: "Lenço", detalhe: "umedecido" },
+    ],
     recadinhos: {
       "1 pomada para assaduras": [
         "Pomada pra assadura? Meu bumbum agradece de coração, e olha que ele nem chegou ainda!",
@@ -108,7 +117,7 @@ const CHA = {
         "Com o seu shampoo, meu cabelo vai ficar macio e cheiroso. Obrigado por pensar nisso!",
       ],
     },
-    // se o mimo de alguma fralda mudar e não tiver recadinho dele aqui em cima, vale um destes
+    // se algum mimo mudar e não tiver recadinho dele aqui em cima, vale um destes
     mensagens: [
       "Mimo é um abraço que vem embrulhado. Obrigado pelo carinho a mais!",
       "Vou crescer sabendo que fui muito amado desde o comecinho. Obrigado pelo mimo!",
@@ -324,3 +333,8 @@ if (CHA.links[CHA.link]) {
 
 // A linha do banco do pix, igual na página, no lembrete e no WhatsApp: "Banco Bradesco" (jm, 13/12).
 CHA.pix.linhaDoBanco = [`Banco ${CHA.pix.banco}`, CHA.pix.valor].filter(Boolean).join(" · ");
+
+// As fraldas que aparecem para escolher (as "fechada: true" ficam de fora) e o que a planilha conta: só elas
+// ("G:15,GG:10,XG:3"). As fechadas continuam em CHA.fraldas, pra quem já escolheu aparecer certo no pessoal e no Excel.
+CHA.fraldasAbertas = CHA.fraldas.filter((f) => !f.fechada);
+CHA.metas = Object.fromEntries(CHA.fraldasAbertas.map((f) => [f.tamanho, f.pacotes]));

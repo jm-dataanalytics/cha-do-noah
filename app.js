@@ -1,5 +1,6 @@
 // Chá do Noah: a pessoa coloca o nome e o WhatsApp, diz como o Noah vai chamar ela (titia, titio...),
-// escolhe a fraldinha (ou deixa a mamãe escolher, ou manda um pix) e, se quiser, o mimo. O site faz 2 cartões em PNG:
+// escolhe a fraldinha (ou deixa a mamãe escolher, ou manda um pix) e, se quiser, um mimo (shampoo, sabonete, pomada
+// ou lenço). Só aparecem as fraldas abertas (CHA.fraldasAbertas: a P e a M fecharam em 26/12). O site faz 2 cartões em PNG:
 // o recado do Noah e o lembrete. Com a planilha ligada (CHA.planilha), o site conta as fraldas na
 // proporção, não deixa a mensagem repetir e, quando a lista inteira completa, para de pedir fralda.
 
@@ -54,14 +55,16 @@ function numeroDoTexto(texto) {
   return 4294967296 * (2097151 & h2) + (h1 >>> 0);
 }
 
+// (procura em todas, até nas fechadas: quem escolheu a M antes de fechar, e volta, recebe o cartão da M)
 function fraldaDoTamanho(tamanho) {
   return CHA.fraldas.find((f) => f.tamanho === tamanho) || null;
 }
 
-// sem a planilha, "a mamãe escolhe" pelo telefone, na proporção da lista (a mesma pessoa sempre tira o mesmo)
+// sem a planilha, "a mamãe escolhe" pelo telefone, na proporção da lista (a mesma pessoa sempre tira o mesmo);
+// só entre as abertas
 function fraldaPara(telefone) {
   const vagas = [];
-  for (const f of CHA.fraldas) for (let i = 0; i < f.pacotes; i++) vagas.push(f);
+  for (const f of CHA.fraldasAbertas) for (let i = 0; i < f.pacotes; i++) vagas.push(f);
   return vagas[numeroDoTexto(`fralda|${telefone}`) % vagas.length];
 }
 
@@ -117,13 +120,15 @@ function dataPorExtenso() {
 // tudo o que os cartões precisam
 // semFralda: a pessoa preencheu depois que a lista completou (fralda = null: leva só o abraço)
 // pix: a pessoa manda um pix no lugar da fralda (fralda = null)
+// mimo: o item que a pessoa escolheu ("1 pomada para assaduras"); true = leva um mimo, sem saber qual; "" = sem mimo
 // Nos links do papai e da mamãe, o cartão é o "cartão de lembrança" (o texto deles) no lugar da cartinha nº 1 a 100.
-function montarDados({ nome, chamado = "", telefone, tamanho = "*", mimo = false, numero = 0, mamaeEscolheu = false, semFralda = false, pix = false }) {
+function montarDados({ nome, chamado = "", telefone, tamanho = "*", mimo = "", numero = 0, mamaeEscolheu = false, semFralda = false, pix = false }) {
   const chamadoENome = comoONoahChama(chamado, nome);
   const n = numero || mensagemLocal(telefone, nome);
   const fralda = semFralda || pix ? null : fraldaDoTamanho(tamanho) || fraldaPara(telefone);
-  // o mimo vai junto com a fralda (o item que combina com ela); quem manda pix ou chega com a lista completa não leva
+  // o mimo vai junto com a fralda; quem manda pix ou chega com a lista completa não leva
   const comMimo = !!mimo && !!fralda;
+  const item = comMimo && typeof mimo === "string" ? mimo : "";
   return {
     nome: chamadoENome,
     telefone,
@@ -131,8 +136,8 @@ function montarDados({ nome, chamado = "", telefone, tamanho = "*", mimo = false
     pix: pix && !semFralda,
     mamaeEscolheu: !semFralda && !pix && (mamaeEscolheu || tamanho === "*"),
     numero: LINK ? 0 : n,
-    mimoItem: comMimo ? fralda.mimo || "" : "",
-    mimo: comMimo ? mimoPara(telefone, nome, fralda.mimo) : "",
+    mimoItem: item,
+    mimo: comMimo ? mimoPara(telefone, nome, item) : "",
     ...(LINK ? { saudacao: `Oi, ${chamadoENome}!`, corpo: semEmoji(LINK.lembranca) } : mensagem(n, chamadoENome)),
     dataExtenso: dataPorExtenso(),
   };
@@ -171,8 +176,9 @@ function textoDoWhatsApp(d, link) {
 
 const PLANILHA = (() => {
   const url = CHA.planilha;
-  const metas = () => Object.fromEntries(CHA.fraldas.map((f) => [f.tamanho, f.pacotes]));
-  const metasTexto = () => CHA.fraldas.map((f) => `${f.tamanho}:${f.pacotes}`).join(",");
+  // só as fraldas abertas: a planilha conta, completa e escolhe (na "mamãe escolhe") só entre elas
+  const metas = () => ({ ...CHA.metas });
+  const metasTexto = () => Object.entries(CHA.metas).map(([t, n]) => `${t}:${n}`).join(",");
 
   async function pedir(opcoes, ms) {
     const ctrl = new AbortController();
@@ -210,7 +216,6 @@ const PLANILHA = (() => {
   const form = $("#form");
   const campoNome = $("#nome");
   const campoTelefone = $("#telefone");
-  const campoMimo = $("#mimo");
   const caixaMimo = $(".mimo"); // o mimo inteiro (muda de lugar: embaixo dos tamanhos ou da caixinha da mamãe)
   const aviso = $("#aviso");
   const botaoGerar = $("#gerar");
@@ -279,7 +284,8 @@ const PLANILHA = (() => {
   $("#botao-pix").textContent = CHA.pix.botao;
   $("#pix-fala").textContent = CHA.pix.fala;
   $("#pix-obrigado").textContent = CHA.pix.obrigado;
-  $("#mimo-convite").textContent = CHA.mimo.convite;
+  $("#mimo-titulo").textContent = CHA.mimo.titulo;
+  $("#mimo-explicacao").textContent = CHA.mimo.explicacao;
   $("#mimo-presente").innerHTML = DESENHOS.paraSvg(DESENHOS.presente);
   $("#privacidade").textContent = PLANILHA.ligada
     ? `🔒 Seu nome e seu WhatsApp vão só para os pais do ${CHA.bebe}.`
@@ -528,9 +534,30 @@ const PLANILHA = (() => {
     atualizarPreviaOi();
   });
 
-  // as fraldinhas (do config.js); com a planilha, o que já completou fica apagado
+  // os mimos (jm, 26/12: "coloca tbm pra dar os shampoos, sabonete, pomada, lenço umedecido"): um botãozinho pra cada
+  // um, e a pessoa escolhe um (ou nenhum: é opcional). Tocar de novo no escolhido desmarca (por isso são caixinhas de
+  // marcar, e marcar uma desmarca as outras). Ficam aqui em cima porque o pintarTamanhos, logo abaixo, já mexe no mimo.
+  const opcoesMimo = CHA.mimo.itens.map((m) => {
+    const opcao = criar("label", "mimo-item");
+    const caixa = criar("input");
+    caixa.type = "checkbox";
+    caixa.name = "mimo";
+    caixa.value = m.item;
+    const chip = criar("span", "chip");
+    chip.append(criar("strong", "mimo-nome", m.nome), criar("small", "mimo-detalhe", m.detalhe));
+    opcao.append(caixa, chip);
+    $("#mimo-itens").append(opcao);
+    caixa.addEventListener("change", () => {
+      if (caixa.checked) opcoesMimo.forEach((outra) => outra !== caixa && (outra.checked = false));
+    });
+    return caixa;
+  });
+  const mimoMarcado = () => (opcoesMimo.find((c) => c.checked) || {}).value || "";
+  const marcarMimo = (item) => opcoesMimo.forEach((c) => (c.checked = c.value === item));
+
+  // as fraldinhas abertas (do config.js; as fechadas não aparecem); com a planilha, o que já completou fica apagado
   const tamanhos = [];
-  for (const f of CHA.fraldas) {
+  for (const f of CHA.fraldasAbertas) {
     const opcao = criar("label", "tamanho");
     const radio = criar("input");
     radio.type = "radio";
@@ -588,24 +615,18 @@ const PLANILHA = (() => {
     atualizarMimo(marcado ? marcado.value : "");
   }
 
-  // o mimo combina com a fralda (jm, 12/12) e fica juntinho dela ("coloque o mimo junto à fralda mais juntinho"):
+  // o mimo vai junto com a fralda (jm, 12/12) e fica juntinho dela ("coloque o mimo junto à fralda mais juntinho"):
   // só aparece depois da escolha. Com um tamanho, fica logo embaixo dos tamanhos, com a pontinha apontando pro
-  // escolhido ("Também quero levar 1 pomada para assaduras"); com a mamãe escolhendo, embaixo da caixinha dela.
-  // Sem escolha, com o pix ou com a lista completa, não aparece.
+  // escolhido; com a mamãe escolhendo, embaixo da caixinha dela. Sem escolha, com o pix ou com a lista completa,
+  // não aparece (e o mimo escolhido desmarca).
   function atualizarMimo(valor) {
-    const fralda = fraldaDoTamanho(valor);
+    const fralda = CHA.fraldasAbertas.find((f) => f.tamanho === valor) || null;
     const mostrar = !listaCompleta && (!!fralda || valor === "*");
     caixaMimo.hidden = !mostrar;
     if (!mostrar) {
-      campoMimo.checked = false;
+      marcarMimo("");
       return;
     }
-    // (o "1" fica grudado no nome do mimo: "1 sabonete" nunca quebra no meio)
-    const item = fralda && fralda.mimo && fralda.mimo.replace(/^(\d+) /, "$1\u00A0");
-    $("#mimo-convite").textContent = item ? CHA.mimo.conviteItem.replace("{mimo}", item) : CHA.mimo.convite;
-    $("#mimo-explicacao").textContent = item
-      ? CHA.mimo.explicacaoItem.replace("{tamanho}", fralda.tamanho)
-      : CHA.mimo.explicacaoMamae;
     const depois = fralda ? $("#tamanhos") : $(".mamae-escolhe");
     if (depois.nextElementSibling !== caixaMimo) depois.after(caixaMimo);
     caixaMimo.classList.toggle("da-mamae", !fralda);
@@ -628,14 +649,16 @@ const PLANILHA = (() => {
     if (salvo) {
       campoNome.value = salvo.nome || "";
       campoTelefone.value = salvo.telefone || "";
-      campoMimo.checked = !!salvo.mimo;
       if (salvo.chamado) {
         marcarChamado(salvo.chamado);
         chamadoManualPara = primeiroNome(salvo.nome);
       }
+      // (quem escolheu a P ou a M antes de fechar não acha o tamanho aqui: escolhe de novo, e a planilha devolve o dela)
       const radio = salvo.tamanho && form.querySelector(`input[name="tamanho"][value="${CSS.escape(salvo.tamanho)}"]`);
       if (radio && !radio.disabled) radio.checked = true;
       mostrarPix();
+      // o mimo escolhido (desde 26/12 fica guardado o item; antes era só true, e aí não marca nenhum)
+      if (typeof salvo.mimo === "string" && !caixaMimo.hidden) marcarMimo(salvo.mimo);
       atualizarPreviaOi();
     }
   } catch (e) {
@@ -671,14 +694,16 @@ const PLANILHA = (() => {
     botaoGerar.textContent = "Fazendo seus cartões...";
     try {
       const nome = NOMES.entender(nomeCompleto).nome;
-      const mimo = campoMimo.checked && !$(".mimo").hidden;
-      let pedido = { nome, chamado, telefone, tamanho, mimo };
+      // o mimo escolhido (só vale com a caixinha do mimo aparecendo: com uma fralda ou a mamãe escolhendo)
+      const mimoItem = caixaMimo.hidden ? "" : mimoMarcado();
+      let pedido = { nome, chamado, telefone, tamanho, mimo: mimoItem };
       let repetido = false;
       if (PLANILHA.ligada) {
-        // link: por onde a pessoa veio (convite, papai ou mamae); mimos: o mimo de cada fralda (vai pra planilha)
+        // link: por onde a pessoa veio (convite, papai ou mamae); mimoItem: o mimo escolhido (vai pra planilha).
+        // (mimos: o mesmo mimo pra cada tamanho aberto, que é o que a planilha lia antes de 26/12)
         const r = await PLANILHA.enviar({
-          acao: "registrar", nome: nomeCompleto, chamado, telefone, tamanho, mimo, link: CHA.link,
-          mimos: Object.fromEntries(CHA.fraldas.map((f) => [f.tamanho, f.mimo || ""])),
+          acao: "registrar", nome: nomeCompleto, chamado, telefone, tamanho, mimo: !!mimoItem, mimoItem, link: CHA.link,
+          mimos: Object.fromEntries(CHA.fraldasAbertas.map((f) => [f.tamanho, mimoItem])),
           metas: PLANILHA.metas(), mensagens: CHA.mensagens.length,
         });
         if (r && r.erro === "completo") {
@@ -690,7 +715,9 @@ const PLANILHA = (() => {
           return avisar("A lista das fraldinhas mudou 💙 Escolhe uma pra mim?", $("#escolha-fralda"));
         }
         if (r && r.ok) {
-          pedido = { ...pedido, tamanho: r.tamanho, semFralda: !!r.semFralda, pix: !!r.pix, numero: r.mensagem, mamaeEscolheu: r.mamaeEscolheu, mimo: r.mimo };
+          // o mimo que ficou na planilha: quem volta recebe o que escolheu da 1ª vez (true = leva mimo, sem saber qual)
+          const mimoFicou = r.mimo ? r.mimoItem || (r.repetido ? true : mimoItem || true) : "";
+          pedido = { ...pedido, tamanho: r.tamanho, semFralda: !!r.semFralda, pix: !!r.pix, numero: r.mensagem, mamaeEscolheu: r.mamaeEscolheu, mimo: mimoFicou };
           repetido = !!r.repetido;
           if (r.situacao) pintarTamanhos(r.situacao);
         }
@@ -705,7 +732,7 @@ const PLANILHA = (() => {
       campoNome.value = nomeCompleto;
       campoTelefone.value = telefoneFormatado(telefone);
       try {
-        localStorage.setItem(MEMORIA, JSON.stringify({ nome: nomeCompleto, telefone: telefoneFormatado(telefone), chamado, tamanho, mimo }));
+        localStorage.setItem(MEMORIA, JSON.stringify({ nome: nomeCompleto, telefone: telefoneFormatado(telefone), chamado, tamanho, mimo: mimoItem }));
       } catch (e2) {
         // sem memória: só não lembra na próxima vez
       }

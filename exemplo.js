@@ -36,16 +36,16 @@
     }
     return linha;
   }
-  // o mimo que combina com a fralda do exemplo, juntinho dela (a pontinha embaixo do tamanho marcado)
+  // o mimo, juntinho da fralda do exemplo (a pontinha embaixo do tamanho marcado). Desde 26/12 a pessoa escolhe qual:
+  // no cartãozinho vai curtinho, com os 4 ("+ um mimo, se quiser: shampoo, sabonete, pomada ou lenço")
   function mimo() {
-    const i = Math.max(0, CHA.fraldas.findIndex((f) => f.tamanho === E.tamanho));
-    const fralda = CHA.fraldas[i];
+    const abertas = CHA.fraldasAbertas;
+    const i = Math.max(0, abertas.findIndex((f) => f.tamanho === E.tamanho));
     const chip = criar("span", "exemplo-mimo");
-    chip.style.setProperty("--seta", `${(((i + 0.5) / CHA.fraldas.length) * 100).toFixed(1)}%`);
-    // no cartãozinho vai curtinho: "+ 1 sabonete líquido infantil (se quiser)"
-    const texto = fralda && fralda.mimo ? `+ ${fralda.mimo.replace(/^(\d+) /, "$1\u00A0")}` : CHA.mimo.convite;
-    chip.append(criar("span", "exemplo-mimo-presente", "🎁"), criar("span", "exemplo-mimo-texto", `${texto} (se quiser)`),
-      criar("span", "exemplo-mimo-marca"));
+    chip.style.setProperty("--seta", `${(((i + 0.5) / abertas.length) * 100).toFixed(1)}%`);
+    const nomes = CHA.mimo.itens.map((m) => m.nome.toLowerCase());
+    const quais = nomes.length > 1 ? `${nomes.slice(0, -1).join(", ")} ou ${nomes[nomes.length - 1]}` : nomes.join("");
+    chip.append(criar("span", "exemplo-mimo-presente", "🎁"), criar("span", "exemplo-mimo-texto", `+ um mimo, se quiser: ${quais}`));
     return chip;
   }
 
@@ -75,7 +75,7 @@
       // o mesmo título da parte das fraldas no formulário (sem o emoji do fim), pra pessoa achar fácil
       id: "fralda", rotulo: CHA.convite.tituloAjudinha.replace(/[^\p{L}\p{N}]+$/u, ""),
       // (jm, 12/12) o mimo vai junto da fralda: no exemplo também, logo embaixo dos tamanhos
-      mini: () => [chips(CHA.fraldas.map((f) => f.tamanho), E.tamanho, "azul"), mimo(),
+      mini: () => [chips(CHA.fraldasAbertas.map((f) => f.tamanho), E.tamanho, "azul"), mimo(),
         criar("span", "exemplo-ou", "ou deixe a mamãe escolher, ou mande um pix")],
       real: () => $("#titulo-ajudinha"),
       alvo: () => $("#escolha-fralda"),
